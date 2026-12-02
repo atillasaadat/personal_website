@@ -127,6 +127,9 @@ jobs:
         with:
           name: lighthouse-${{ matrix.preset }}
           path: .lighthouseci/
+          # upload-artifact skips dot-folders unless told otherwise, so the
+          # reports never uploaded until this was set.
+          include-hidden-files: true
           retention-days: 14
 
   # Builds the site and crawls every link, internal and external (see

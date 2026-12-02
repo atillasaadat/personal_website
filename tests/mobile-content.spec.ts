@@ -76,7 +76,7 @@ for (const { path, name } of PAGES) {
       expect(small, `tap targets under 24px on ${path}: ${JSON.stringify(small)}`).toEqual([]);
     });
 
-    test('every video is inline-safe and every image is dimensioned', async ({ page }) => {
+    test('every video is inline-safe and every image and video is dimensioned', async ({ page }) => {
       await page.goto(path, { waitUntil: 'domcontentloaded' });
       await prep(page);
       await page.waitForTimeout(800);
@@ -94,10 +94,17 @@ for (const { path, name } of PAGES) {
         undimensioned: Array.from(document.querySelectorAll('img'))
           .filter((i) => !i.getAttribute('width') || !i.getAttribute('height'))
           .map((i) => i.getAttribute('src') ?? '?'),
+        // Same for post videos (stamped at build time from the .mp4 header by
+        // addVideoSizes): without it a video renders a few pixels tall until
+        // its first frame arrives, then shoves the article down.
+        undimensionedVideos: Array.from(document.querySelectorAll('.post-body video'))
+          .filter((v) => !v.getAttribute('width') || !v.getAttribute('height'))
+          .map((v) => v.querySelector('source')?.getAttribute('src') ?? v.getAttribute('src') ?? '?'),
       }));
 
       expect(media.noPlaysinline, `videos missing playsinline on ${path}`).toEqual([]);
       expect(media.undimensioned, `images without width/height on ${path}`).toEqual([]);
+      expect(media.undimensionedVideos, `videos without width/height on ${path}`).toEqual([]);
     });
 
     test('wide content scrolls inside its own container, not the page', async ({ page }) => {

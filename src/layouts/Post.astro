@@ -1,7 +1,7 @@
 ---
 import Base from './Base.astro';
 import type { CollectionEntry } from 'astro:content';
-import { addImgSizes, deferAutoplayVideos } from '../lib/img-size.mjs';
+import { addImgSizes, addVideoSizes, deferAutoplayVideos, deferEmbeds } from '../lib/img-size.mjs';
 
 interface Props {
   post: CollectionEntry<'posts'>;
@@ -40,7 +40,7 @@ const articleLd = {
 };
 // Render the post body up front so every /media/ image gets width/height
 // (see src/lib/img-size.mjs); this is what stops images shifting the layout.
-const body = deferAutoplayVideos(await addImgSizes(await Astro.slots.render('default')));
+const body = deferEmbeds(deferAutoplayVideos(await addVideoSizes(await addImgSizes(await Astro.slots.render('default')))));
 
 const breadcrumbLd = {
   '@type': 'BreadcrumbList',
@@ -381,6 +381,31 @@ const breadcrumbLd = {
     activeVideoObservers.add(io);
   }
 
+  // Embeds were rewritten at build time to data-src (see deferEmbeds in
+  // src/lib/img-size.mjs) so their players cost nothing at page load. Give each
+  // its src back once it is within about a screen of the viewport. Without
+  // IntersectionObserver, load them all at once rather than leave them empty.
+  function lazyLoadEmbeds() {
+    const frames = Array.from(document.querySelectorAll<HTMLIFrameElement>('.post-body iframe[data-src]'));
+    if (!frames.length) return;
+    const load = (f: HTMLIFrameElement) => {
+      if (f.dataset.src) { f.src = f.dataset.src; f.removeAttribute('data-src'); }
+    };
+    if (!('IntersectionObserver' in window)) { frames.forEach(load); return; }
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          load(e.target as HTMLIFrameElement);
+          io.unobserve(e.target);
+        }
+      },
+      { rootMargin: '100% 0px' },
+    );
+    frames.forEach((f) => io.observe(f));
+    activeVideoObservers.add(io);
+  }
+
   // Re-run on every page view, including client-side navigations (ClientRouter).
   import { onPageReady } from '../lib/page-ready';
   import { bindLightbox } from '../lib/lightbox';
@@ -390,6 +415,7 @@ const breadcrumbLd = {
     centerMediaCaptions();
     bindPostImages();
     lazyAutoplayVideos();
+    lazyLoadEmbeds();
     syncScrollableTables();
   });
 

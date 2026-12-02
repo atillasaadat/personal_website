@@ -52,18 +52,17 @@ function budget(o) {
 // at roughly today's level so they cannot get worse. Fix the cause, then
 // delete the entry (and the page joins the sitewide budget).
 const EXCEPTIONS = desktop
-  ? [
-      // Desktop CLS 0.095: something on this page shifts as it loads.
-      { pattern: 'mit-storm-ai-challenge', overrides: { cls: 0.15 } },
-    ]
+  ? []
   : [
-      // Mobile 78, TBT ~1 s: eight LinkedIn embeds plus four YouTube players,
-      // all loading with the page (click-to-load was removed on purpose).
-      { pattern: 'gnc-engineer-varda-space', overrides: { perf: 0.7, tbt: 1500 } },
-      // Mobile 79, LCP ~5.3 s.
-      { pattern: 'cryoroute', overrides: { perf: 0.7, lcp: 6500 } },
-      // Mobile 89, LCP ~3.8 s.
-      { pattern: 'mit-storm-ai-challenge', overrides: { perf: 0.8, lcp: 4500 } },
+      // Mobile 80, LCP ~5.3 s: the largest element is the 280 KB full-resolution
+      // sea-ice map at the top, plus more full-size images right below it.
+      // Post images stay full resolution for the image viewer, so the fix is a
+      // srcset pipeline (a phone-sized copy for the page, the original for the
+      // viewer), not smaller files.
+      { pattern: 'cryoroute', overrides: { perf: 0.75, lcp: 6000 } },
+      // Mobile 95 (passes), only LCP is over: ~2.9 s for the 103 KB video
+      // poster, sharing a short page's bandwidth with two images below it.
+      { pattern: 'mit-storm-ai-challenge', overrides: { lcp: 3500 } },
     ];
 
 module.exports = {
@@ -85,7 +84,10 @@ module.exports = {
       assertMatrix: [
         ...EXCEPTIONS.map((e) => ({ matchingUrlPattern: e.pattern, assertions: budget(e.overrides) })),
         {
-          matchingUrlPattern: `^(?!.*(${EXCEPTIONS.map((e) => e.pattern).join('|')})).*$`,
+          // (With no exceptions, an empty alternation would match nothing.)
+          matchingUrlPattern: EXCEPTIONS.length
+            ? `^(?!.*(${EXCEPTIONS.map((e) => e.pattern).join('|')})).*$`
+            : '.*',
           assertions: budget({}),
         },
       ],
