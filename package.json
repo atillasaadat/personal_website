@@ -27,10 +27,10 @@
     "astro": "^7.4.7"
   },
   "devDependencies": {
-    "@playwright/test": "^1.60.0",
+    "@playwright/test": "^1.65.2",
     "@resvg/resvg-js": "^2.6.2",
     "linkinator": "^8.0.4",
-    "playwright": "^1.60.0",
+    "playwright": "^1.65.2",
     "satori": "^0.33.5"
   },
   "overrides": {
