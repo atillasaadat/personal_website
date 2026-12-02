@@ -14,7 +14,7 @@ The cargo itself is small but high value: each capsule carries a pharmaceutical 
 
 <video autoplay muted loop playsinline preload="auto" poster="/media/covers/varda-poster.jpg"><source src="/media/varda/reentry.mp4" type="video/mp4" /></video>
 
-*A Varda W-Series capsule streaking back through the atmosphere. This is the reentry environment my GNC work is built around.*
+*Onboard capsule views from W-8 and W-9, the two vehicles I was GNC Responsible Engineer for: the Earth's limb from orbit, the spacecraft bus drifting away after separation, and the plasma of reentry. This is the environment my GNC work is built around. Footage: Varda Space Industries.*
 
 ## **Why Reentry GNC Is Hard**
 
@@ -76,7 +76,7 @@ I was on console in Varda's new mission control for the W-8/W-9 launch and early
   </figure>
 </div>
 
-W-8 then came home with a successful reentry and landing in Australia, and W-9 is set to follow in the next few weeks.
+Both capsules then came home. W-8 landed first with a successful reentry in Australia, and W-9 followed on November 17, making it two for two that month and Varda's fourth reentry of 2026.
 
 <div class="li-embeds">
   <figure class="li-embed">
@@ -88,6 +88,27 @@ W-8 then came home with a successful reentry and landing in Australia, and W-9 i
     <figcaption>🛬 W-8 on the ground in the Australian outback after a successful reentry</figcaption>
   </figure>
 </div>
+
+<div class="li-embeds">
+  <figure class="li-embed">
+    <iframe src="https://www.linkedin.com/embed/feed/update/urn:li:share:7528492875781677056" title="W-9 reentry streak over a ground station antenna on LinkedIn" height="675" style="--li-h-narrow: 755px" frameborder="0" allowfullscreen loading="lazy"></iframe>
+    <figcaption>☄️ W-9's reentry streak over the ground station, Varda's second reentry of the month</figcaption>
+  </figure>
+  <figure class="li-embed">
+    <iframe src="https://www.linkedin.com/embed/feed/update/urn:li:share:7528637570889482240" title="W-9 capsule on the ground after landing on LinkedIn" height="615" style="--li-h-narrow: 695px" frameborder="0" allowfullscreen loading="lazy"></iframe>
+    <figcaption>🛬 W-9 safely down in the outback, two for two in November</figcaption>
+  </figure>
+</div>
+
+Varda released the full onboard capsule view of both reentries: about ten minutes each, from orbit, through the plasma, and all the way down.
+
+<div class="embed"><iframe src="https://www.youtube-nocookie.com/embed/JyNzkcT-OaM" title="Varda's W-8 Reentry: Capsule View" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+
+*W-8 reentry, capsule view.*
+
+<div class="embed"><iframe src="https://www.youtube-nocookie.com/embed/5wzok4jFCnE" title="Varda's W-9 Reentry: Capsule View" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+
+*W-9 reentry, capsule view. Watch around 0:35 for the bus drifting across the window after separation.*
 
 Along the way, I was named to the [Society of Manufacturing Engineers' (SME) 2026 **30 Under 30** class](https://www.advancedmanufacturing.org/30-under-30/atilla-saadat/article_425fb821-4ce4-4879-91e9-a985f27c4ad5.html), which Varda shared in the post below.
 
