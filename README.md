@@ -9,10 +9,10 @@ Personal portfolio and project blog for Atilla Saadat, Spacecraft GNC Engineer. 
 
 ## 1. Set up on a fresh machine
 
-You need [Node.js](https://nodejs.org) version 20 or newer (which includes `npm`).
+You need [Node.js](https://nodejs.org) version 24 (the version pinned in `.nvmrc`, which Cloudflare Pages and CI also use; it includes `npm`). Astro 7.4 needs at least Node 22.23.4.
 
 ```bash
-# 1. Install Node 20+ (check with: node --version)
+# 1. Install Node 24 (check with: node --version)
 # 2. Clone the repo
 git clone https://github.com/<your-username>/personal_website.git
 cd personal_website

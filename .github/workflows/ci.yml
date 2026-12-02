@@ -22,9 +22,10 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          # node:sqlite (used to run the Functions' real SQL against the real
-          # schema) is unflagged from Node 24.
-          node-version: 24
+          # Node version comes from .nvmrc (the same file Cloudflare Pages
+          # reads), so CI builds on what production builds on. node:sqlite,
+          # used by the Function unit tests, needs Node 24.
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install dependencies
@@ -41,7 +42,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install dependencies
