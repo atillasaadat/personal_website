@@ -2,10 +2,10 @@
 #
 # Pre-push gate: block pushing dead links live.
 #
-# Cloudflare Pages auto-deploys every push to `main`, so this is the last
-# checkpoint before a change is live. It runs the same crawl as CI (build the
-# site, then linkinator over dist/) and aborts the push on any broken internal
-# or external link.
+# A fast local check before CI: it runs the same crawl as the CI "Dead-link
+# check" job (build the site, then linkinator over dist/) and aborts the push
+# on any broken internal or external link, so a dead link is caught in a
+# minute here instead of failing the ~10 minute CI run that gates the deploy.
 #
 # Enabled via `core.hooksPath` (see README / setup: `git config core.hooksPath .githooks`).
 # Bypass in a pinch (e.g. offline) with:  git push --no-verify

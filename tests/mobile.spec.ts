@@ -11,7 +11,7 @@ import { PAGES, blockExternals, prep } from './_helpers';
 // it.
 
 test.beforeEach(async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name === 'desktop', 'small-screen behaviour only');
+  test.skip(testInfo.project.name.startsWith('desktop'), 'small-screen behaviour only');
   await blockExternals(page);
 });
 

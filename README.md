@@ -79,11 +79,11 @@ The NORAD IDs and fallback orbital data live in `public/satmap.html`.
 ### Writing rule
 **Do not use em dashes or en dashes anywhere in the text.** Rewrite with commas, colons, parentheses, or the word "to" for ranges. (This is also noted in `CLAUDE.md`.)
 
-After any edit: `git add -A && git commit -m "..." && git push`. The live site rebuilds automatically (section 6).
+After any edit: `git add -A && git commit -m "..." && git push`. CI then runs every test and, only if all of them pass, deploys the live site (section 8), usually about 10 minutes after the push.
 
 ## 5. Test
 
-Two gates protect the site:
+Three gates protect the site:
 
 **1. Build (content/type check)**
 ```bash
@@ -92,7 +92,7 @@ npm run build      # fails if any post frontmatter is invalid
 
 **2. Responsive / cross-device tests (Playwright)**
 
-These build the site, serve the real production output, and load the key pages across six device profiles: four Chromium viewports (small phone 360px, phone 390px, tablet 820px, desktop 1440px) plus an iPhone and an iPad on **WebKit**. WebKit matters because every browser on iOS, Chrome and Firefox included, is WebKit underneath, so Chromium at a narrow viewport cannot see an iOS-only bug. They check that:
+These build the site, serve the real production output, and load the key pages across eight device profiles on all three browser engines: four Chromium viewports (small phone 360px, phone 390px, tablet 820px, desktop 1440px), an iPhone and an iPad on **WebKit**, and desktop plus phone-width **Firefox**. WebKit matters because every browser on iOS, Chrome and Firefox included, is WebKit underneath, so Chromium at a narrow viewport cannot see an iOS-only bug. They check that:
 - the page never scrolls sideways (no horizontal overflow),
 - no image, video, table, or embed spills past the viewport, and nothing is clipped off the left edge,
 - the header works per device (hamburger menu on mobile, inline links on desktop) and the Projects link scrolls to its section,
@@ -102,7 +102,7 @@ These build the site, serve the real production output, and load the key pages a
 - on phones and tablets, that the result is actually usable: no text under 11px, tap targets at least 24x24, every video carrying `playsinline` (iOS takes videos without it fullscreen), every image dimensioned, wide tables scrolling inside themselves instead of dragging the page sideways, the homepage anchors clearing the sticky header, the image viewer fitting on screen, and pinch zoom still allowed (`tests/mobile-content.spec.ts`).
 
 ```bash
-npx playwright install --with-deps chromium webkit   # one-time: download the browsers
+npx playwright install --with-deps chromium webkit firefox   # one-time: download the browsers
 npm test                                        # run all viewport tests
 npm run test:ui                                 # interactive runner (great for debugging)
 npm run test:report                             # open the last HTML report
@@ -111,6 +111,18 @@ npm run test:report                             # open the last HTML report
 The HTML report includes a **screenshot of every page on every device**, so you can eyeball each layout after a change. Test files live in `tests/`; the device profiles are defined in `playwright.config.ts`.
 
 These run automatically in CI on every push and pull request (see section 8), so a change that breaks a mobile, tablet, or desktop layout fails before it deploys.
+
+**3. Page speed and quality budgets (Lighthouse CI)**
+
+`lighthouserc.cjs` audits one page of every layout pattern with Lighthouse, mobile and desktop, three runs each, and fails if the median run misses a budget: performance score, Largest Contentful Paint, Cumulative Layout Shift, Total Blocking Time, plus accessibility and SEO at 100. A few posts that are currently slower carry documented per-page exceptions in that file, held at today's level so they cannot get worse.
+
+```bash
+npm run build
+npm run test:perf           # mobile budgets
+npm run test:perf:desktop   # desktop budgets
+```
+
+Reports land in `.lighthouseci/` (open the `.html` files), and CI keeps them as a `lighthouse-mobile` / `lighthouse-desktop` artifact.
 
 ## 6. Host it in production (recommended: Cloudflare Pages, free)
 
@@ -123,7 +135,8 @@ These run automatically in CI on every push and pull request (see section 8), so
    - **Framework preset:** Astro
    - **Build command:** `npm run build`
    - **Build output directory:** `dist`
-4. Click **Save and Deploy**. From now on, every `git push` to the main branch rebuilds and deploys the site.
+4. Click **Save and Deploy** for the first deploy.
+5. Then hand production deploys to CI, so nothing goes live until the tests pass: in the Pages project open **Settings, Builds, Branch control** and turn **off** automatic production branch deployments (preview deployments for pull requests can stay on). From then on the `deploy` job in `.github/workflows/ci.yml` publishes `main` with `wrangler pages deploy` once every test job is green, then purges the CDN cache. It needs the repo secrets listed at the bottom of that file, with the API token allowed **Cloudflare Pages: Edit** and **Zone: Cache Purge**.
 
 ### Set up visitor analytics (D1 database)
 The D1 binding in `wrangler.toml` ships **commented out** so the site deploys before the database exists. Analytics stays dormant (the `/track` beacon records nothing, `/insights` shows zeros) until you enable it. To enable it, run these locally once (they talk to your Cloudflare account; `wrangler` will prompt you to log in):
@@ -190,9 +203,14 @@ npx wrangler pages dev dist                                # static site + Funct
 
 ## 8. Continuous integration (CI)
 
-`.github/workflows/ci.yml` runs the responsive test suite (section 5) on **every push to `main` and every pull request**. It installs dependencies, builds the site, and runs the Playwright tests across all six device profiles (four Chromium viewports plus iPhone and iPad on WebKit). If any layout breaks, the check fails (red X on the commit/PR), and the run uploads a **`playwright-report` artifact** containing the per-device screenshots and any failure traces, so you can see exactly what broke and on which device.
+`.github/workflows/ci.yml` runs on **every push to `main` and every pull request**, as parallel jobs:
 
-This is independent of deployment: Cloudflare Pages still deploys from `main` on its own. CI is just a safety net that flags broken layouts before (or right as) they ship. If you want deploys to wait for tests to pass, you can later add the CI check as a required status check in your GitHub branch protection settings.
+- **Function unit tests**: the analytics and country-block Cloudflare Functions (no browser, seconds).
+- **Responsive layout tests**, one job per engine (Chromium, WebKit, Firefox): the Playwright suite from section 5. Each uploads a **`playwright-report-<engine>` artifact** with per-device screenshots and failure traces.
+- **Lighthouse budgets**, mobile and desktop: the page-speed budgets from section 5.
+- **Dead-link check**: builds the site and crawls every link.
+
+On a push to `main`, a final **Deploy to Cloudflare Pages** job runs **only after all of the above pass**: it builds, publishes with `wrangler pages deploy`, and purges the Cloudflare cache. A red test means the site stays on the last good version. (This relies on Cloudflare's own automatic production deployments being switched off; see section 6.) `links.yml` separately re-runs the link crawl every Monday to catch external link rot, and `purge-cache.yml` is a manual "purge now" button.
 
 ---
 
@@ -212,7 +230,7 @@ public/
   satmap.html       Self-contained CesiumJS satellite globe (loaded in an iframe)
 tests/              Playwright responsive/cross-device tests
 playwright.config.ts  Test device profiles (Chromium viewports + WebKit phone/tablet) + dev server config
-.github/workflows/  CI: runs the responsive tests on every push and pull request
+.github/workflows/  CI: tests (unit, layout, Lighthouse, links) on every push/PR; deploys main once all pass
 functions/          Cloudflare Pages Functions: track.js (beacon), insights.js (dashboard), oembed.js
 wrangler.toml       Cloudflare config (D1 binding)
 schema.sql          Analytics database schema

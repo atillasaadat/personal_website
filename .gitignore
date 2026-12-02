@@ -28,3 +28,6 @@ playwright/.cache/
 .impeccable/
 .github/hooks/
 .github/skills/
+
+# Lighthouse CI reports (npm run test:perf)
+.lighthouseci/

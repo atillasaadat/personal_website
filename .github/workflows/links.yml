@@ -1,9 +1,10 @@
 name: Link check
 
-# Crawls the built site (dist/) and checks every link, internal and external,
-# for 404s / dead hosts. Runs on every push and PR so a broken link fails before
-# merge, and weekly on a schedule to catch external "link rot" (a third-party
-# page going away) even when nothing in the repo changed.
+# Weekly link-rot check: crawls the built site (dist/) and checks every link,
+# internal and external, for 404s / dead hosts, to catch a third-party page
+# going away even when nothing in the repo changed. The same crawl runs on
+# every push and PR as the "Dead-link check" job in ci.yml, which gates
+# deploys; this file only keeps the schedule and a manual run button.
 #
 # Bot-hostile hosts that reject automated crawlers with 403/999 but work fine in
 # a real browser (LinkedIn, X/Twitter, Google Scholar, ResearchGate + its 10.13140
@@ -12,16 +13,13 @@ name: Link check
 # a misconfigured TLS chain that browsers tolerate but Node rejects), are excluded in
 # linkinator.config.json.
 on:
-  push:
-    branches: [main]
-  pull_request:
   schedule:
     - cron: '0 6 * * 1' # Mondays 06:00 UTC
   workflow_dispatch:
 
 jobs:
   links:
-    name: Dead-link check
+    name: Weekly link-rot check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

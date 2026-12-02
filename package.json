@@ -14,7 +14,9 @@
     "test:ui": "playwright test --ui",
     "test:report": "playwright show-report",
     "test:links": "npm run build && linkinator ./dist --config linkinator.config.json --verbosity error",
-    "db:check": "node scripts/db-check.mjs"
+    "db:check": "node scripts/db-check.mjs",
+    "test:perf": "CHROME_PATH=\"$(node -p \"require('playwright').chromium.executablePath()\")\" lhci autorun",
+    "test:perf:desktop": "PERF_PROFILE=desktop CHROME_PATH=\"$(node -p \"require('playwright').chromium.executablePath()\")\" lhci autorun"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",
@@ -27,6 +29,7 @@
     "astro": "^7.4.7"
   },
   "devDependencies": {
+    "@lhci/cli": "^0.16.1",
     "@playwright/test": "^1.65.2",
     "@resvg/resvg-js": "^2.6.2",
     "linkinator": "^8.0.4",

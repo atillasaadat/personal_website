@@ -22,7 +22,8 @@ export default defineConfig({
   },
 
   // Breakpoints chosen around the site's CSS media queries (720px nav, 560px
-  // cards), on Chromium, plus the same phone and tablet sizes on WebKit.
+  // cards), on Chromium, plus the same phone and tablet sizes on WebKit, and a
+  // desktop and a phone width on Firefox.
   //
   // WebKit is here because Chromium at a phone-sized viewport is still
   // Chromium: it renders a narrow desktop browser, not iOS. Every iOS browser,
@@ -39,6 +40,11 @@ export default defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
     { name: 'mobile-safari', use: { ...devices['iPhone 13'] } },
     { name: 'tablet-safari', use: { ...devices['iPad (gen 7)'] } },
+    // Firefox (Gecko) is the third engine: desktop Firefox, plus a phone-width
+    // window for Firefox on Android. Gecko has no isMobile emulation, so the
+    // phone project is a narrow touch viewport rather than a device profile.
+    { name: 'desktop-firefox', use: { ...devices['Desktop Firefox'], viewport: { width: 1440, height: 900 } } },
+    { name: 'mobile-firefox', use: { ...devices['Desktop Firefox'], viewport: { width: 390, height: 844 }, hasTouch: true } },
   ],
 
   // Build the static site and serve the real production output, exactly like prod.
