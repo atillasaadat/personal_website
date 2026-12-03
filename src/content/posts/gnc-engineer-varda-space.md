@@ -4,8 +4,8 @@ description: "Spacecraft GNC Engineer II at Varda, covering Monte Carlo simulati
 date: 2026-04-15
 cover: "/media/covers/varda.mp4"
 tags: ["GNC", "Reentry", "Trajectory Design"]
-highlight: "GNC Responsible Engineer for W-8 & W-9, both successfully reentered"
-highlightHref: "https://www.linkedin.com/feed/update/urn:li:share:7528637570889482240/"
+highlight: "GNC RE for W-8 & W-9, both successfully reentered"
+highlightHref: "/post/gnc-engineer-varda-space/"
 ---
 
 At [Varda Space Industries](https://www.varda.com), we manufacture materials in microgravity and bring them *home*. We fly autonomous capsules to orbit, process pharmaceuticals in the unique environment of space, and then thread the needle of a hypersonic atmospheric reentry to land the product back on Earth. As a **Spacecraft Guidance, Navigation, and Control (GNC) Engineer II**, I work the part of the mission where the physics is least forgiving: getting a capsule from orbit to a precise landing through a Mach 25 reentry.

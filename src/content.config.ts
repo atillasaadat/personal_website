@@ -10,7 +10,9 @@ const posts = defineCollection({
     cover: z.string().optional(),
     tags: z.array(z.string()).default([]),
     highlight: z.string().optional(), // award/recognition callout shown on cards
-    highlightHref: z.string().url().optional(), // link the highlight points to
+    // link the highlight points to: a full URL (opens in a new tab) or an
+    // on-site path like /post/<slug>/ (navigates normally)
+    highlightHref: z.union([z.string().url(), z.string().regex(/^\/(?!\/)/)]).optional(),
   }),
 });
 

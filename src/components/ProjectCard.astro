@@ -11,6 +11,9 @@ interface Props {
 }
 
 const { href, title, description, date, cover, tags = [], highlight, highlightHref } = Astro.props;
+// External highlight links (an award page, a LinkedIn post) open in a new tab;
+// an on-site one navigates normally.
+const highlightExternal = !!highlightHref && /^https?:\/\//.test(highlightHref);
 const dateFmt = date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', timeZone: 'UTC' });
 const isVideo = cover?.endsWith('.mp4');
 const poster = isVideo ? cover!.replace(/\.mp4$/, '-poster.jpg') : undefined;
@@ -38,7 +41,7 @@ const poster = isVideo ? cover!.replace(/\.mp4$/, '-poster.jpg') : undefined;
     <h3>{title}</h3>
     <p class="desc">{description}</p>
     {highlight && (highlightHref
-      ? <a class="highlight highlight-link" href={highlightHref} target="_blank" rel="noopener">★ {highlight} ↗</a>
+      ? <a class="highlight highlight-link" href={highlightHref} {...(highlightExternal ? { target: '_blank', rel: 'noopener' } : {})}>★ {highlight} ↗</a>
       : <p class="highlight">★ {highlight}</p>
     )}
     <span class="more" aria-hidden="true">Read more →</span>

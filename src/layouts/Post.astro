@@ -423,6 +423,28 @@ const breadcrumbLd = {
     activeVideoObservers.add(io);
   }
 
+  // Click anywhere on a post video's picture to play/pause it. Firefox and
+  // Safari already do this; Chrome, Edge and Brave only respond to the play
+  // button in the control bar, so a click on the picture (or on a poster with
+  // a play triangle drawn in, like the W-7 video's) did nothing there. Acts
+  // only when the browser itself did not toggle, and never on the control bar.
+  function clickToPlayVideos() {
+    document.querySelectorAll<HTMLVideoElement>('.post-body video[controls]').forEach((v) => {
+      if (v.dataset.clickToPlay) return;
+      v.dataset.clickToPlay = '1';
+      let wasPaused = v.paused;
+      v.addEventListener('pointerdown', () => { wasPaused = v.paused; });
+      v.addEventListener('click', (e) => {
+        if (e.clientY > v.getBoundingClientRect().bottom - 64) return; // native control bar
+        window.setTimeout(() => {
+          if (v.paused !== wasPaused) return; // the browser handled it
+          if (wasPaused) v.play().catch(() => {});
+          else v.pause();
+        }, 0);
+      });
+    });
+  }
+
   // Re-run on every page view, including client-side navigations (ClientRouter).
   import { onPageReady } from '../lib/page-ready';
   import { bindLightbox } from '../lib/lightbox';
@@ -433,6 +455,7 @@ const breadcrumbLd = {
     bindPostImages();
     lazyAutoplayVideos();
     lazyLoadEmbeds();
+    clickToPlayVideos();
     syncScrollableTables();
   });
 
