@@ -16,6 +16,12 @@ The cargo itself is small but high value: each capsule carries a pharmaceutical 
 
 *Onboard capsule views from W-8 and W-9, the two vehicles I was GNC Responsible Engineer for: the Earth's limb from orbit, the spacecraft bus drifting away after separation, and the plasma of reentry. This is the environment my GNC work is built around. Footage: Varda Space Industries.*
 
+The whole process, from crystallizing a drug compound in orbit to bringing it home, is in Varda's W-7 mission video below.
+
+<video controls playsinline preload="none" width="1280" height="720" poster="https://dms.licdn.com/playlist/vid/v2/D4E05AQEp1xQmgszaOg/thumbnail-with-play-button-overlay-high/B4EaI5OJqyLAC4-/0/1796256349268?e=2147483647&amp;v=beta&amp;t=EYXQk_aJyB4Tnl8Bah5is9QnWYxzmwa3Yqgg-PrEi_g" title="Varda W-7: an early step toward making medicines in space"><source src="https://dms.licdn.com/playlist/vid/v2/D4E05AQEp1xQmgszaOg/mp4-720p-30fp-crf28/B4EaI5OJqyLAB8-/0/1796256361564?e=2147483647&amp;v=beta&amp;t=USF2-JCe8rn9R3HaIwTiGjC7TwFq8QlmcPdBRxUBTvc" type="video/mp4" /></video>
+
+*Varda's W-7 mission: crystallizing a drug compound in microgravity to see what changes when gravity is taken out of the equation, an early step toward making medicines in space. Video: Varda Space Industries, from [their post on LinkedIn](https://www.linkedin.com/feed/update/urn:li:activity:7534045280846008323/).*
+
 ## **Why Reentry GNC Is Hard**
 
 A Varda capsule spends weeks on orbit as a free-flying spacecraft, then has minutes to fly a ballistic, plasma-wrapped descent to a target on the ground. There is no second attempt and no go-around. Getting it right means the trajectory, the vehicle, and the navigation all have to be validated long before launch, then operated flawlessly on the day. That is the corner of the mission I own:
