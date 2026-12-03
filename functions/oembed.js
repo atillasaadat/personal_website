@@ -56,3 +56,12 @@ export async function onRequestGet({ request }) {
     },
   });
 }
+
+// HEAD must answer like GET (headers, no body). A Pages Function that only
+// exports onRequestGet makes Cloudflare fall through to static assets for HEAD,
+// and there is no static /oembed, so HEAD returned 404: link-preview bots and
+// the link checker that probe with HEAD saw the endpoint as dead.
+export async function onRequestHead(context) {
+  const res = await onRequestGet(context);
+  return new Response(null, { status: res.status, headers: res.headers });
+}
