@@ -24,6 +24,12 @@
 /media/*
   Cache-Control: public, max-age=2592000
 
+# Responsive copies of post images (srcset, generated at build). The file
+# name carries a hash of the original's contents, so a replaced photo gets new
+# URLs and these never need revalidating.
+/_img/*
+  Cache-Control: public, max-age=31536000, immutable
+
 # Build-generated Open Graph social cards (regenerated per build, stable path).
 /og/*
   Cache-Control: public, max-age=2592000

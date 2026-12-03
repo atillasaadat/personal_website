@@ -40,7 +40,9 @@ const articleLd = {
 };
 // Render the post body up front so every /media/ image gets width/height
 // (see src/lib/img-size.mjs); this is what stops images shifting the layout.
-const body = deferEmbeds(deferAutoplayVideos(await addVideoSizes(await addImgSizes(await Astro.slots.render('default')))));
+// srcset only in production builds: the image copies it points at are made
+// after `astro build` (src/lib/srcset-build.mjs), so `astro dev` has none.
+const body = deferEmbeds(deferAutoplayVideos(await addVideoSizes(await addImgSizes(await Astro.slots.render('default'), { srcset: import.meta.env.PROD }))));
 
 const breadcrumbLd = {
   '@type': 'BreadcrumbList',
@@ -104,13 +106,21 @@ const breadcrumbLd = {
     );
   }
 
-  function createGallery(imgs: { src: string; alt: string; w: string; h: string }[]) {
+  type GalleryImg = { src: string; alt: string; w: string; h: string; srcset: string; sizes: string };
+  // Responsive attributes for a gallery image (srcset from the build, see
+  // src/lib/img-size.mjs). The thumbnail strip uses the smallest copy: thumbs
+  // used to download every photo at full resolution.
+  const respAttrs = (im: GalleryImg) =>
+    im.srcset ? ` srcset="${im.srcset}" sizes="${im.sizes}"` : '';
+  const thumbSrc = (im: GalleryImg) => (im.srcset ? im.srcset.split(',')[0].trim().split(/\s+/)[0] : im.src);
+
+  function createGallery(imgs: GalleryImg[]) {
     const g = document.createElement('div');
     g.className = 'gallery';
     g.tabIndex = 0;
     g.innerHTML = `
       <div class="gallery-stage">
-        <img class="gallery-img" src="${imgs[0].src}" alt="${esc(imgs[0].alt)}"${imgs[0].w && imgs[0].h ? ` width="${imgs[0].w}" height="${imgs[0].h}"` : ''} />
+        <img class="gallery-img" src="${imgs[0].src}"${respAttrs(imgs[0])} alt="${esc(imgs[0].alt)}"${imgs[0].w && imgs[0].h ? ` width="${imgs[0].w}" height="${imgs[0].h}"` : ''} />
       </div>
       <p class="gallery-caption">${esc(imgs[0].alt)}</p>
       <div class="gallery-thumbs">
@@ -121,7 +131,7 @@ const breadcrumbLd = {
               // by CSS, so these only give the browser an aspect ratio to
               // reserve, and keep the "every <img> carries dimensions"
               // invariant true for markup built at runtime.
-              `<button class="gallery-thumb${k === 0 ? ' active' : ''}" data-i="${k}" aria-label="View image ${k + 1}"><img src="${im.src}" alt=""${im.w && im.h ? ` width="${im.w}" height="${im.h}"` : ''} loading="lazy" decoding="async" /></button>`,
+              `<button class="gallery-thumb${k === 0 ? ' active' : ''}" data-i="${k}" aria-label="View image ${k + 1}"><img src="${thumbSrc(im)}" alt=""${im.w && im.h ? ` width="${im.w}" height="${im.h}"` : ''} loading="lazy" decoding="async" /></button>`,
           )
           .join('')}
       </div>
@@ -155,6 +165,9 @@ const breadcrumbLd = {
 
     function show(k: number) {
       cur = (k + imgs.length) % imgs.length;
+      // srcset first: while it is set, the browser ignores src.
+      if (imgs[cur].srcset) { mainImg.srcset = imgs[cur].srcset; mainImg.sizes = imgs[cur].sizes; }
+      else mainImg.removeAttribute('srcset');
       mainImg.src = imgs[cur].src;
       mainImg.alt = imgs[cur].alt;
       // Keep the reserved box matched to the image now on show.
@@ -213,14 +226,16 @@ const breadcrumbLd = {
     while (i < nodes.length) {
       if (!isImageParagraph(nodes[i])) { i++; continue; }
       let j = i;
-      const imgs: { src: string; alt: string; w: string; h: string }[] = [];
+      const imgs: GalleryImg[] = [];
       while (j < nodes.length && isImageParagraph(nodes[j])) {
         const img = nodes[j].children[0] as HTMLImageElement;
         const src = img.getAttribute('src') || '';
         const alt = img.getAttribute('alt') || '';
         const w = img.getAttribute('width') || '';
         const h = img.getAttribute('height') || '';
-        if (!imgs.length || imgs[imgs.length - 1].src !== src) imgs.push({ src, alt, w, h });
+        const srcset = img.getAttribute('srcset') || '';
+        const sizes = img.getAttribute('sizes') || '';
+        if (!imgs.length || imgs[imgs.length - 1].src !== src) imgs.push({ src, alt, w, h, srcset, sizes });
         j++;
       }
       if (imgs.length >= 2) {
@@ -337,7 +352,9 @@ const breadcrumbLd = {
       const caption = img.closest('figure')?.querySelector('figcaption')?.textContent?.trim();
       img.classList.add('zoomable');
       bindLightbox(img, () => ({
-        items: [{ src: img.currentSrc || img.src, caption: caption || img.alt }],
+        // img.src is the original (full resolution); currentSrc would be the
+        // smaller srcset copy the page is showing.
+        items: [{ src: img.src, caption: caption || img.alt }],
         index: 0,
       }));
     });

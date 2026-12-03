@@ -54,15 +54,14 @@ function budget(o) {
 const EXCEPTIONS = desktop
   ? []
   : [
-      // Mobile 80, LCP ~5.3 s: the largest element is the 280 KB full-resolution
-      // sea-ice map at the top, plus more full-size images right below it.
-      // Post images stay full resolution for the image viewer, so the fix is a
-      // srcset pipeline (a phone-sized copy for the page, the original for the
-      // viewer), not smaller files.
-      { pattern: 'cryoroute', overrides: { perf: 0.75, lcp: 6000 } },
-      // Mobile 95 (passes), only LCP is over: ~2.9 s for the 103 KB video
-      // poster, sharing a short page's bandwidth with two images below it.
-      { pattern: 'mit-storm-ai-challenge', overrides: { lcp: 3500 } },
+      // Both pass the performance score (95, 96) and miss only LCP, at ~2.9 s
+      // on Lighthouse's simulated slow 4G: ~0.8 s to first paint, then a
+      // ~100 KB lead image (CryoRoute's 800px srcset copy, STORM's video
+      // poster) at ~1.6 Mbps. That is about the floor for a page whose
+      // largest element is a photo, so they are held at 3.2 s rather than
+      // waived. (CryoRoute was 5.3 s before the srcset copies.)
+      { pattern: 'cryoroute', overrides: { lcp: 3200 } },
+      { pattern: 'mit-storm-ai-challenge', overrides: { lcp: 3200 } },
     ];
 
 module.exports = {

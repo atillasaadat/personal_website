@@ -1,10 +1,14 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import srcsetVariants from './src/lib/srcset-build.mjs';
 
 export default defineConfig({
   site: 'https://atillasaadat.com',
   integrations: [
+    // Generates the responsive post-image copies referenced by srcset
+    // (see src/lib/img-size.mjs and src/lib/srcset-build.mjs).
+    srcsetVariants(),
     sitemap({
       // Keep redirect-only routes (/projects, /resume) out of the sitemap so
       // Google isn't told to index URLs that immediately 301/refresh away.

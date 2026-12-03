@@ -6,6 +6,7 @@
 // the rendered slot HTML, so it needs no Markdown-pipeline plugins.
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import sharp from 'sharp';
 
@@ -116,7 +117,61 @@ export function deferEmbeds(html) {
   );
 }
 
-export async function addImgSizes(html) {
+// ---------------------------------------------------------------------------
+// Responsive images (srcset). Post images stay full resolution, because they
+// open in the image viewer, but a phone does not need a 3000px photo in a
+// 360px column: CryoRoute's 280 KB lead image took ~5 s to paint on mobile.
+// So each large post image gets WebP copies at a few widths, and the browser
+// picks the one that fits; the original stays as `src` (and as the largest
+// candidate), which is what the viewer opens.
+//
+// The copies are named /_img/<path to original>.<content hash>.w<width>.webp.
+// The hash means a photo replaced in place gets new copy URLs, so they can be
+// cached forever. They are not in public/: srcset-build.mjs (an Astro hook
+// after the build) finds every one the HTML references and generates it.
+export const SRCSET_WIDTHS = [480, 800, 1200, 1600];
+const hashCache = new Map();
+function contentHash(src) {
+  if (!hashCache.has(src)) {
+    hashCache.set(
+      src,
+      readFile(join(PUBLIC, src))
+        .then((b) => createHash('sha1').update(b).digest('hex').slice(0, 8))
+        .catch(() => null),
+    );
+  }
+  return hashCache.get(src);
+}
+export function variantUrl(src, hash, w) {
+  return `/_img${src}.${hash}.w${w}.webp`;
+}
+// Parse a variant URL back to its source; used by the build hook.
+export function parseVariant(url) {
+  const m = url.match(/^\/_img(\/.+\.(?:jpe?g|png|webp))\.([0-9a-f]{8})\.w(\d+)\.webp$/i);
+  return m ? { src: m[1], hash: m[2], width: Number(m[3]) } : null;
+}
+// The rendered width of a post image: the 760px text column, or 300px for a
+// floated figure on desktop (full column width on phones).
+const SIZES_COLUMN = '(max-width: 800px) calc(100vw - 2.5rem), 760px';
+const SIZES_FLOAT = '(max-width: 640px) calc(100vw - 2.5rem), 300px';
+
+async function srcsetAttrs(src, width, float) {
+  if (!/\.(jpe?g|png|webp)$/i.test(src) || !width) return [];
+  const widths = SRCSET_WIDTHS.filter((w) => w < width * 0.9);
+  if (!widths.length) return [];
+  const hash = await contentHash(src);
+  if (!hash) return [];
+  const set = widths.map((w) => `${variantUrl(src, hash, w)} ${w}w`).concat(`${src} ${width}w`);
+  return [`srcset="${set.join(', ')}"`, `sizes="${float ? SIZES_FLOAT : SIZES_COLUMN}"`];
+}
+
+/**
+ * @param {string} html rendered post body
+ * @param {{ srcset?: boolean }} [opts] srcset: add responsive copies (production
+ *   builds only: the copies are generated after the build, so `astro dev` has
+ *   none and keeps plain images)
+ */
+export async function addImgSizes(html, opts = {}) {
   const tags = [...html.matchAll(/<img\b[^>]*>/g)];
   // The first image stays eager only if it is the first media in the post. A
   // post that opens with a video (STORM) had its first <img> near the bottom,
@@ -132,10 +187,15 @@ export async function addImgSizes(html) {
       // author set loading= explicitly.
       const extra = [];
       if ((i > 0 || !eagerFirst) && !/\sloading=/.test(tag)) extra.push('loading="lazy"', 'decoding="async"');
+      const m = tag.match(/\ssrc="(\/[^"/][^"]*)"/);
+      const d = m ? await dimensions(m[1]) : null;
       if (!(/\swidth=/.test(tag) && /\sheight=/.test(tag))) {
-        const m = tag.match(/\ssrc="(\/[^"/][^"]*)"/);
-        const d = m ? await dimensions(m[1]) : null;
         if (d && d.width && d.height) extra.push(`width="${d.width}"`, `height="${d.height}"`);
+      }
+      if (opts.srcset && m && d && !/\ssrcset=/.test(tag)) {
+        const before = html.slice(Math.max(0, tags[i].index - 200), tags[i].index);
+        const float = /<figure[^>]*figure-float[^>]*>\s*$/.test(before);
+        extra.push(...(await srcsetAttrs(m[1], d.width, float)));
       }
       if (!extra.length) return tag;
       return tag.replace(/\s*\/?>$/, (end) => ' ' + extra.join(' ') + end);
