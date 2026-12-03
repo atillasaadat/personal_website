@@ -424,11 +424,16 @@ const breadcrumbLd = {
   }
 
   // Click anywhere on a post video's picture to play/pause it. Firefox and
-  // Safari already do this; Chrome, Edge and Brave only respond to the play
-  // button in the control bar, so a click on the picture (or on a poster with
-  // a play triangle drawn in, like the W-7 video's) did nothing there. Acts
-  // only when the browser itself did not toggle, and never on the control bar.
+  // Safari already do this; desktop Chrome, Edge and Brave only respond to the
+  // play button in the control bar, so a click on the picture did nothing
+  // there. Acts only when the browser itself did not toggle, and never on the
+  // control bar.
   function clickToPlayVideos() {
+    // Desktop Chromium only (userAgentData exists only in Chromium browsers).
+    // Firefox and Safari toggle on click themselves, and do it late enough
+    // that a second toggle from here would cancel theirs out.
+    const uad = (navigator as Navigator & { userAgentData?: { mobile: boolean; brands: { brand: string }[] } }).userAgentData;
+    if (!uad || uad.mobile || !uad.brands.some((b) => /Chromium/.test(b.brand))) return;
     document.querySelectorAll<HTMLVideoElement>('.post-body video[controls]').forEach((v) => {
       if (v.dataset.clickToPlay) return;
       v.dataset.clickToPlay = '1';

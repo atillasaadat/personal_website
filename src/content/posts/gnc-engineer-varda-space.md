@@ -18,9 +18,12 @@ The cargo itself is small but high value: each capsule carries a pharmaceutical 
 
 The whole process, from crystallizing a drug compound in orbit to bringing it home, is in Varda's W-7 mission video below.
 
-<video controls playsinline preload="none" width="1280" height="720" poster="https://dms.licdn.com/playlist/vid/v2/D4E05AQEp1xQmgszaOg/thumbnail-with-play-button-overlay-high/B4EaI5OJqyLAC4-/0/1796256349268?e=2147483647&amp;v=beta&amp;t=EYXQk_aJyB4Tnl8Bah5is9QnWYxzmwa3Yqgg-PrEi_g" title="Varda W-7: an early step toward making medicines in space"><source src="https://dms.licdn.com/playlist/vid/v2/D4E05AQEp1xQmgszaOg/mp4-720p-30fp-crf28/B4EaI5OJqyLAB8-/0/1796256361564?e=2147483647&amp;v=beta&amp;t=USF2-JCe8rn9R3HaIwTiGjC7TwFq8QlmcPdBRxUBTvc" type="video/mp4" /></video>
-
-*Varda's W-7 mission: crystallizing a drug compound in microgravity to see what changes when gravity is taken out of the equation, an early step toward making medicines in space. Video: Varda Space Industries, from [their post on LinkedIn](https://www.linkedin.com/feed/update/urn:li:activity:7534045280846008323/).*
+<div class="li-embeds">
+  <figure class="li-embed">
+    <iframe src="https://www.linkedin.com/embed/feed/update/urn:li:activity:7534045280846008323" title="Varda W-7 mission video on LinkedIn" height="595" frameborder="0" allowfullscreen loading="lazy"></iframe>
+    <figcaption>💊 Varda's W-7 mission: crystallizing a drug compound in microgravity, an early step toward making medicines in space</figcaption>
+  </figure>
+</div>
 
 ## **Why Reentry GNC Is Hard**
 
