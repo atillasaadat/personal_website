@@ -13,7 +13,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
       kicker: 'Spacecraft GNC Engineer',
       title: 'Atilla Saadat',
       summary:
-        'GNC Engineer II at Varda Space and M.S. Computer Science student at Georgia Tech. Spacecraft guidance, navigation, and control, ADCS, and machine learning.',
+        'Spacecraft GNC Engineer at Vast and M.S. Computer Science student at Georgia Tech. Spacecraft guidance, navigation, and control, ADCS, and machine learning.',
     },
     {
       route: 'projects',
@@ -27,7 +27,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
       kicker: 'Curriculum Vitae',
       title: 'Atilla Saadat, CV',
       summary:
-        'Spacecraft GNC Engineer II at Varda Space Industries. Experience, education, publications, and awards.',
+        'Spacecraft GNC Engineer at Vast. Experience, education, publications, and awards.',
     },
     {
       route: 'research',

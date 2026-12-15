@@ -8,9 +8,9 @@ highlight: "GNC RE for W-8 & W-9, both successfully reentered"
 highlightHref: "/post/gnc-engineer-varda-space/"
 ---
 
-At [Varda Space Industries](https://www.varda.com), we manufacture materials in microgravity and bring them *home*. We fly autonomous capsules to orbit, process pharmaceuticals in the unique environment of space, and then thread the needle of a hypersonic atmospheric reentry to land the product back on Earth. As a **Spacecraft Guidance, Navigation, and Control (GNC) Engineer II**, I work the part of the mission where the physics is least forgiving: getting a capsule from orbit to a precise landing through a Mach 25 reentry.
+At [Varda Space Industries](https://www.varda.com) (2025 to 2026), we manufacture materials in microgravity and bring them *home*. We fly autonomous capsules to orbit, process pharmaceuticals in the unique environment of space, and then thread the needle of a hypersonic atmospheric reentry to land the product back on Earth. As a **Spacecraft Guidance, Navigation, and Control (GNC) Engineer II**, I worked the part of the mission where the physics is least forgiving: getting a capsule from orbit to a precise landing through a Mach 25 reentry.
 
-The cargo itself is small but high value: each capsule carries a pharmaceutical processing payload that grows drug crystals in orbit, where the absence of convection and sedimentation can yield purer, more uniform crystal forms (polymorphs) than are achievable on the ground. Our first mission, W-1, crystallized [**ritonavir**](https://www.varda.com/science/return-of-the-ritonavir), an antiviral used in HIV therapy, to study how its solid form behaves in microgravity. Later W-Series flights have carried additional small-molecule drug formulations, each one processed on orbit and returned to Earth for analysis. That return is exactly the leg of the mission I own.
+The cargo itself is small but high value: each capsule carries a pharmaceutical processing payload that grows drug crystals in orbit, where the absence of convection and sedimentation can yield purer, more uniform crystal forms (polymorphs) than are achievable on the ground. Our first mission, W-1, crystallized [**ritonavir**](https://www.varda.com/science/return-of-the-ritonavir), an antiviral used in HIV therapy, to study how its solid form behaves in microgravity. Later W-Series flights have carried additional small-molecule drug formulations, each one processed on orbit and returned to Earth for analysis. That return is exactly the leg of the mission I owned.
 
 <video autoplay muted loop playsinline preload="auto" poster="/media/covers/varda-poster.jpg"><source src="/media/varda/reentry.mp4" type="video/mp4" /></video>
 
@@ -27,7 +27,7 @@ The whole process, from crystallizing a drug compound in orbit to bringing it ho
 
 ## **Why Reentry GNC Is Hard**
 
-A Varda capsule spends weeks on orbit as a free-flying spacecraft, then has minutes to fly a ballistic, plasma-wrapped descent to a target on the ground. There is no second attempt and no go-around. Getting it right means the trajectory, the vehicle, and the navigation all have to be validated long before launch, then operated flawlessly on the day. That is the corner of the mission I own:
+A Varda capsule spends weeks on orbit as a free-flying spacecraft, then has minutes to fly a ballistic, plasma-wrapped descent to a target on the ground. There is no second attempt and no go-around. Getting it right means the trajectory, the vehicle, and the navigation all have to be validated long before launch, then operated flawlessly on the day. That was the corner of the mission I owned:
 
 - **Monte Carlo simulation and trajectory design optimization:** characterizing landing dispersions across thousands of dispersed atmospheres, vehicle states, and deorbit conditions, then tuning the entry trajectory to keep the capsule inside its corridor and on the range.
 - **On-orbit GNC operations:** flying the vehicle as part of the operations team, from on-orbit checkouts through the deorbit burn and reentry.
@@ -35,7 +35,7 @@ A Varda capsule spends weeks on orbit as a free-flying spacecraft, then has minu
 
 ## **W-8 & W-9**
 
-I am the **GNC Responsible Engineer for W-8 and W-9**, owning the GNC system for both vehicles from analysis through flight. Both capsules launched successfully together on SpaceX's **Transporter-18** rideshare, and every flight like this moves Varda closer to the higher mission cadence that makes returning material from space routine: more capsules, flying more often, each one landing exactly where it should.
+I was the **GNC Responsible Engineer for W-8 and W-9**, owning the GNC system for both vehicles from analysis through flight. Both capsules launched successfully together on SpaceX's **Transporter-18** rideshare, and every flight like this moves Varda closer to the higher mission cadence that makes returning material from space routine: more capsules, flying more often, each one landing exactly where it should.
 
 Below is the integrated Transporter-18 payload stack with the fairing halves open. One of our two capsules is the white cone near the top of the stack, flying alongside dozens of other satellites from across the industry.
 
@@ -118,7 +118,7 @@ The team and I were on-console for the W-5 recovery, and there is nothing quite 
 
 ## **What Reentry Looks Like**
 
-Varda has flown a growing cadence of W-Series capsules. The footage below, from the W-2 capsule's Mach 25 return over the Koonibba Test Range in South Australia, captures the regime my GNC analysis is designed around: a small autonomous capsule trading orbital energy for heat, holding its corridor all the way down to a precise landing.
+Varda has flown a growing cadence of W-Series capsules. The footage below, from the W-2 capsule's Mach 25 return over the Koonibba Test Range in South Australia, captures the regime my GNC analysis was designed around: a small autonomous capsule trading orbital energy for heat, holding its corridor all the way down to a precise landing.
 
 <div class="embed"><iframe src="https://www.youtube-nocookie.com/embed/JHsZLLyb7Fg" title="Reentering W-2: A Varda Space Industries Story" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
 
@@ -128,4 +128,4 @@ Varda has flown a growing cadence of W-Series capsules. The footage below, from 
 
 *Onboard capsule view of the full W-5 reentry, from orbit to ground in a matter of minutes.*
 
-In-space manufacturing only matters if you can reliably get the product back. That return, the trajectory, the dispersions, the operations, and the landing, is the problem I get to work on every day.
+In-space manufacturing only matters if you can reliably get the product back. That return, the trajectory, the dispersions, the operations, and the landing, was the problem I got to work on every day.

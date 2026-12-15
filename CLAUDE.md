@@ -1,6 +1,6 @@
 # Personal Website, atillasaadat.com
 
-Personal portfolio and project blog for Atilla Saadat, Spacecraft GNC Engineer II at Varda Space Industries. The site showcases engineering projects, research, awards, and CV, primarily for employers and PhD program reviewers. Replaces the previous Wix site.
+Personal portfolio and project blog for Atilla Saadat, Spacecraft GNC Engineer at Vast (previously Varda Space Industries and Turion Space). The site showcases engineering projects, research, awards, and CV, primarily for employers and PhD program reviewers. Replaces the previous Wix site.
 
 ## Theme & Audience
 
@@ -64,7 +64,7 @@ site_files/           # ARCHIVE: raw Wix media export, reference only, not deplo
 
 | Route | Content |
 |---|---|
-| `/` | Hero/about (GNC Engineer II @ Varda), specialties, projects grid (`#projects`, the full post list), live 3D satellite map (Cesium globe), awards (`#awards`), contact/social. The nav "Projects" and "Awards" links scroll to these sections rather than separate pages. |
+| `/` | Hero/about (Spacecraft GNC Engineer @ Vast), specialties, projects grid (`#projects`, the full post list), live 3D satellite map (Cesium globe), awards (`#awards`), contact/social. The nav "Projects" and "Awards" links scroll to these sections rather than separate pages. |
 | `/projects` | Redirects to `/#projects` (the homepage section). Kept only so old/bookmarked links don't 404. |
 | `/research` | PhD-style research record: a two-column hero (intro + ORCID/Scholar/ResearchGate profile links on the left, auto-looping research photo gallery on the right), then interests, research positions (with advisors), and publications grouped by type (thesis, journal, conference, technical reports, patents, posters) plus academic service. Data-driven from arrays in `research.astro`; each entry links its paper/DOI/Google-Patents source and a "Project Page" cross-link to the related on-site post. |
 | `/about` | Two-column layout: bio text on the left, auto-looping photo gallery on the right (images in `public/media/about-me/`), then skills matrix, experience/education timeline (org names link to company/school sites), and certifications/affiliations (EMT, PADI Rescue Diver, Civil Air Patrol, AIAA). |
