@@ -16,7 +16,8 @@
     "test:links": "npm run build && linkinator ./dist --config linkinator.config.json --verbosity error",
     "db:check": "node scripts/db-check.mjs",
     "test:perf": "CHROME_PATH=\"$(node -p \"require('playwright').chromium.executablePath()\")\" lhci autorun",
-    "test:perf:desktop": "PERF_PROFILE=desktop CHROME_PATH=\"$(node -p \"require('playwright').chromium.executablePath()\")\" lhci autorun"
+    "test:perf:desktop": "PERF_PROFILE=desktop CHROME_PATH=\"$(node -p \"require('playwright').chromium.executablePath()\")\" lhci autorun",
+    "satmap:tles": "node scripts/refresh-satmap-tles.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",
