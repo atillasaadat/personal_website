@@ -33,7 +33,7 @@ Proudly, this feature transitioned from a conceptual phase to actual production 
 
 <figure class="figure-single">
   <img src="/media/mujin-inc-internship-dynamics-identification-for-industrial-robotics/img01.jpg" alt="COM visualization developer tool" loading="lazy" />
-  <figcaption>COM visualization dev tool, shows Mass*Center of Mass optimization possibilities</figcaption>
+  <figcaption>COM visualization dev tool, shows Mass × Center of Mass optimization possibilities</figcaption>
 </figure>
 
 Further accomplishments during my tenure included:
