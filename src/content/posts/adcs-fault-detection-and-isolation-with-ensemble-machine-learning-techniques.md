@@ -8,9 +8,10 @@ highlight: "Published in the Aerospace Systems journal"
 highlightHref: "https://link.springer.com/article/10.1007/s42401-020-00046-x"
 ---
 
-![](/media/adcs-fault-detection-and-isolation-with-ensemble-machine-learning-techniques/img00.jpg)
-
-Proposed FDI simulation setup
+<figure class="figure-single">
+  <img src="/media/adcs-fault-detection-and-isolation-with-ensemble-machine-learning-techniques/img00.jpg" alt="Proposed fault detection and isolation (FDI) simulation setup" loading="lazy" />
+  <figcaption>Proposed FDI simulation setup</figcaption>
+</figure>
 
 **Published in** [***Aerospace Systems***](https://link.springer.com/article/10.1007/s42401-020-00046-x)***:*** Rahimi, A., & **Saadat, A.** (March, 2020). Fault isolation of reaction wheels onboard three-axis controlled in-orbit satellite using ensemble machine learning. Aerospace Systems, 3(2), 119-126. [doi.org/10.1007/s42401-020-00046-x](https://doi.org/10.1007/s42401-020-00046-x)
 

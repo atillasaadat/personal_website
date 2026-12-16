@@ -12,9 +12,10 @@ tags: ["Robotics", "Dynamics", "Internship"]
 
 At [Mujin Inc.](https://mujin-corp.com/) in Tokyo, Japan, I had the privilege to intern and contribute to groundbreaking robotic technology. I spearheaded the development of a robot dynamics identification feature for the Mujin Controller, touted as the "world's first AI-driven intelligent robot controller for motion planning". This enhanced feature refines the robot torque model, thereby optimizing motion planning.
 
-![](/media/mujin-inc-internship-dynamics-identification-for-industrial-robotics/img00.jpg)
-
-Friction Test Results with Friction Coefficient Estimates
+<figure class="figure-single">
+  <img src="/media/mujin-inc-internship-dynamics-identification-for-industrial-robotics/img00.jpg" alt="Friction test results with friction coefficient estimates" loading="lazy" />
+  <figcaption>Friction Test Results with Friction Coefficient Estimates</figcaption>
+</figure>
 
 Specifically, it identifies and adjusts coefficients for:
 
@@ -30,9 +31,10 @@ Proudly, this feature transitioned from a conceptual phase to actual production 
 
 <video controls autoplay muted playsinline preload="metadata"><source src="/media/mujin-inc-internship-dynamics-identification-for-industrial-robotics/vid01.mp4" type="video/mp4" /></video>
 
-![](/media/mujin-inc-internship-dynamics-identification-for-industrial-robotics/img01.jpg)
-
-COM visualization dev tool, shows Mass\*Center of Mass optimization possibilities
+<figure class="figure-single">
+  <img src="/media/mujin-inc-internship-dynamics-identification-for-industrial-robotics/img01.jpg" alt="COM visualization developer tool" loading="lazy" />
+  <figcaption>COM visualization dev tool, shows Mass*Center of Mass optimization possibilities</figcaption>
+</figure>
 
 Further accomplishments during my tenure included:
 

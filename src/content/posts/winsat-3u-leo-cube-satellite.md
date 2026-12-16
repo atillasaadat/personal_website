@@ -12,9 +12,10 @@ WinSAT Space Systems Division stands alongside over 15 prestigious university te
 
 ## [**WinSAT won 1st place at the CSDC-5 Critical Design Review 2018-2020!**](https://www.linkedin.com/pulse/abb-quebec-city-host-csdc-workshop-design-reviews-lawrence-reeves/)
 
-![](/media/winsat-3u-leo-cube-satellite/img00.jpg)
-
-WinSAT-1 External View
+<figure class="figure-single">
+  <img src="/media/winsat-3u-leo-cube-satellite/img00.jpg" alt="External view of the WinSAT-1 CubeSat" loading="lazy" />
+  <figcaption>WinSAT-1 External View</figcaption>
+</figure>
 
 In the autumn of 2018, I took the initiative to establish a university team, setting our sights on the [Canadian Satellite Design Challenge (CSDC)](https://csdcms.ca/). The CSDC isn't just any competition; it's a national endeavor where university students, both undergraduate and graduate, come together to ideate and create a functional small satellite. The journey culminates in rigorous development and space qualification tests, with the ultimate reward being the launch of the victorious satellite into orbit, ready to undertake scientific explorations or execute specific missions. This challenge stands as WinSAT's foundational venture, aiming to spotlight the University of Windsor's prowess in the realms of engineering, especially within the space and aeronautical sectors.
 

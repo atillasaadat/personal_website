@@ -12,9 +12,10 @@ The various advancements to ADCS testing procedures, discussed in this chapter, 
 
 Prior to these advancements, a testing campaign consisting of 3 spacecraft’s worth of ADCS hardware required ∼244 cumulative hours to complete, from board creation to AIT. With the combined contributions from all of the described ADCS test procedure optimizations, the same operations can be performed in ∼90 cumulative hours. This yields an overall decrease in required testing time of ∼63%. This allows spacecraft engineers at SFL the opportunity to devote this additional time to focus on novel spacecraft innovations, rather than fulfilling hardware testing quotas. As a result, these advancements directly contribute to SFL capabilities of meeting the ever-increasing demand for novel spacecraft design.
 
-![](/media/masc-thesis-ch-1-adcs-testing-optimizations/img00.jpg)
-
-Cleanroom photo of [Hawkeye 360 Cluster 5](https://sflmissions.com/hawkeye-360-cluster-5/), developed by UTIAS Space Flight Laboratory
+<figure class="figure-single">
+  <img src="/media/masc-thesis-ch-1-adcs-testing-optimizations/img00.jpg" alt="Hawkeye 360 Cluster 5 in the cleanroom" loading="lazy" />
+  <figcaption>Cleanroom photo of <a href="https://sflmissions.com/hawkeye-360-cluster-5/" target="_blank" rel="noopener">Hawkeye 360 Cluster 5</a>, developed by UTIAS Space Flight Laboratory</figcaption>
+</figure>
 
 ![](/media/masc-thesis-ch-1-adcs-testing-optimizations/img01.jpg)
 
