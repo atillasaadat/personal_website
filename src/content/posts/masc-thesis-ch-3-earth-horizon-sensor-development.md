@@ -34,6 +34,7 @@ This chapter served as the foundation for a [research paper](https://digitalcomm
 
 ![](/media/masc-thesis-ch-3-earth-horizon-sensor-development/img07.jpg)
 
-![](/media/masc-thesis-ch-3-earth-horizon-sensor-development/img09.jpg)
-
-All the amazing students part of the Small Satellite Conference Frank J. Redd Competition 2022
+<figure class="figure-single">
+  <img src="/media/masc-thesis-ch-3-earth-horizon-sensor-development/img09.jpg" alt="The student finalists of the Small Satellite Conference Frank J. Redd Student Competition 2022" loading="lazy" />
+  <figcaption>All the amazing students who took part in the Small Satellite Conference Frank J. Redd Student Competition 2022</figcaption>
+</figure>
