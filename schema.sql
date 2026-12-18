@@ -79,3 +79,14 @@ CREATE TABLE IF NOT EXISTS events (
 CREATE INDEX IF NOT EXISTS idx_events_ts   ON events(ts);
 CREATE INDEX IF NOT EXISTS idx_events_vid  ON events(vid);
 CREATE INDEX IF NOT EXISTS idx_events_kind ON events(kind);
+
+-- Orbital elements for the homepage globe, served by functions/tles.js.
+-- One row per NORAD id: Celestrak's raw OMM JSON (NULL = no longer tracked).
+-- Row norad=0 records when a refresh was last attempted. The Function also
+-- creates this table itself on first use, so deploying never depends on this
+-- file being applied.
+CREATE TABLE IF NOT EXISTS tles (
+  norad      INTEGER PRIMARY KEY,
+  omm        TEXT,
+  fetched_at INTEGER NOT NULL
+);

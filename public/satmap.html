@@ -92,9 +92,13 @@
   <script>
     /* =========================================================================
        TLE strategy:
-         1. Live fetch from Celestrak GP endpoint on page load (per NORAD ID).
-         2. Results cached in localStorage for 6 h to stay polite to Celestrak.
-         3. Per-satellite fallback to the embedded snapshot below if a fetch
+         1. One request to our own /tles (functions/tles.js): the server keeps
+            Celestrak's OMM JSON in D1 and refreshes it once a day, so the
+            orbits need no round trip to celestrak.org.
+         2. Anything /tles does not have (or if it is down) is fetched from the
+            Celestrak GP endpoint per NORAD ID, as before.
+         3. Results cached in localStorage for 6 h.
+         4. Per-satellite fallback to the embedded snapshot below if a fetch
             fails (offline, CSP block, Celestrak down).
        Celestrak returning "No GP data found" is treated as authoritative:
        the object is no longer tracked, i.e. decayed / re-entered (Varda
@@ -246,6 +250,15 @@
       // Other
       { id: 57392, group: 'other'   },   // LEO 3
     ];
+
+    // Start the orbital-data request now, before Cesium builds the viewer (a
+    // few hundred ms of main-thread work), so the two overlap. Normal HTTP
+    // caching on purpose: the homepage prefetches /tles, and that copy is reused.
+    const EARLY_SERVER_OMM = fetch('/tles').then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+    EARLY_SERVER_OMM.catch(function () { /* handled where it is used */ });
 
     // ============================================================
     //   Cesium viewer + pretty Earth setup
@@ -414,6 +427,9 @@
     const TLE_CACHE_KEY    = 'onorbit-tle-cache-v2';
     const TLE_CACHE_TTL_MS = 6 * 3600 * 1000;
     const FETCH_TIMEOUT_MS = 10000;
+    // Our own /tles answers from the database in milliseconds; if it has not
+    // within this long, go to Celestrak directly rather than make the visitor wait.
+    const SERVER_TIMEOUT_MS = 3000;
 
     function fetchWithTimeout(url, ms) {
       const ctrl = new AbortController();
@@ -481,6 +497,19 @@
       return ommToTle(omm).concat(omm.OBJECT_NAME || null);
     }
 
+    // All satellites in one same-origin request (functions/tles.js): the
+    // server keeps Celestrak's OMM JSON in D1 and refreshes it once a day, so
+    // the browser no longer makes 22 requests to celestrak.org and waits for
+    // the slowest. Resolves to { fetched, omm: { id: OMM | null } }.
+    async function fetchServerOMM() {
+      const timeout = new Promise(function (_, reject) {
+        setTimeout(function () { reject(new Error('timed out')); }, SERVER_TIMEOUT_MS);
+      });
+      const j = await Promise.race([EARLY_SERVER_OMM, timeout]);
+      if (!j || typeof j.omm !== 'object') throw new Error('unparseable /tles response');
+      return j;
+    }
+
     async function loadTLEs() {
       // Serve from cache if fresh, keeps us polite to Celestrak.
       try {
@@ -491,12 +520,23 @@
       } catch (e) { /* corrupted cache, refetch */ }
 
       const tles = {};
-      let liveHits = 0;
+      let liveHits = 0, directHits = 0;
+
+      let server = null;
+      try { server = await fetchServerOMM(); }
+      catch (e) { console.warn('/tles unavailable, asking Celestrak directly:', e && e.message); }
 
       await Promise.allSettled(SATELLITES.map(async function (meta) {
         const fb = FALLBACK_TLES[meta.id];
         try {
-          const res = await fetchLiveTLE(meta.id);
+          let res;
+          if (server && meta.id in server.omm) {
+            const omm = server.omm[meta.id];   // null = confirmed decayed
+            res = omm === null ? null : ommToTle(omm).concat(omm.OBJECT_NAME || null);
+          } else {
+            res = await fetchLiveTLE(meta.id);
+            directHits++;
+          }
           liveHits++;
           if (res === null) {
             tles[meta.id] = null;  // confirmed decayed
@@ -520,7 +560,11 @@
         try { localStorage.setItem(TLE_CACHE_KEY, JSON.stringify({ ts: Date.now(), tles: tles })); }
         catch (e) { /* storage full/unavailable, non-fatal */ }
       }
-      return { tles: tles, source: liveHits > 0 ? 'live' : 'fallback' };
+      return {
+        tles: tles,
+        source: liveHits === 0 ? 'fallback' : (directHits === 0 && server && server.fetched ? 'server' : 'live'),
+        fetched: server && server.fetched,
+      };
     }
 
     function escapeHtml(s) {
@@ -706,6 +750,9 @@
       document.getElementById('count-decayed').textContent  = lost.length;
 
       const srcLabel = {
+        server:   'Orbital data: Celestrak, refreshed ' +
+                  new Date(result.fetched).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) +
+                  ' UTC',
         live:     'Orbital data: Celestrak (live)',
         cached:   'Orbital data: Celestrak (cached)',
         fallback: 'Orbital data: embedded snapshot (offline)',

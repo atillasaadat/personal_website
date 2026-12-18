@@ -99,7 +99,10 @@ for (const { path, name } of PAGES) {
       // media path that only some pages reference.
       const failures: string[] = [];
       page.on('response', (r) => {
-        if (r.status() >= 400) failures.push(`${r.status()} ${r.url()}`);
+        // /tles is a Pages Function (D1-backed orbital data for the globe's
+        // prefetch); `astro preview` serves only static files, so it 404s here.
+        // functions/tles.js is covered by tests/unit/tles.spec.ts instead.
+        if (r.status() >= 400 && new URL(r.url()).pathname !== '/tles') failures.push(`${r.status()} ${r.url()}`);
       });
 
       await page.goto(path, { waitUntil: 'domcontentloaded' });
