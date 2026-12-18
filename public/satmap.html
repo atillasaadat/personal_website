@@ -95,7 +95,7 @@
          1. One request to our own /tles (functions/tles.js): the server keeps
             Celestrak's OMM JSON in D1 and refreshes it once a day, so the
             orbits need no round trip to celestrak.org.
-         2. Anything /tles does not have (or if it is down) is fetched from the
+         2. If /tles itself is unavailable, each satellite is fetched from the
             Celestrak GP endpoint per NORAD ID, as before.
          3. Results cached in localStorage for 6 h.
          4. Per-satellite fallback to the embedded snapshot below if a fetch
@@ -533,8 +533,13 @@
           if (server && meta.id in server.omm) {
             const omm = server.omm[meta.id];   // null = confirmed decayed
             res = omm === null ? null : ommToTle(omm).concat(omm.OBJECT_NAME || null);
+          } else if (server) {
+            // /tles answered but has no entry: the server (which waits for a
+            // missing satellite itself) could not get it from Celestrak either,
+            // so asking Celestrak again from here would only wait out timeouts.
+            throw new Error('not in /tles');
           } else {
-            res = await fetchLiveTLE(meta.id);
+            res = await fetchLiveTLE(meta.id);   // /tles itself is unavailable
             directHits++;
           }
           liveHits++;
