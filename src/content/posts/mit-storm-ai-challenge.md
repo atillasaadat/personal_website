@@ -5,7 +5,6 @@ date: 2025-05-30
 cover: "/media/covers/mit-storm-ai-challenge.mp4"
 tags: ["Machine Learning", "Space Weather", "PyTorch"]
 highlight: "4th place: MIT ARCLab STORM-AI Challenge"
-highlightHref: "https://aeroastro.mit.edu/arclab/aichallenge/"
 ---
 
 <video autoplay muted loop playsinline preload="auto" poster="/media/mit-storm-ai-challenge/img00.jpg"><source src="/media/mit-storm-ai-challenge/vid00.mp4" type="video/mp4" /></video>
@@ -60,7 +59,7 @@ This end-to-end pipeline **hits real-time throughput, outperforms the transforme
 
 ## **Results:**
 
-[**MIT STORM-AI**](https://aeroastro.mit.edu/arclab/aichallenge/) **Ranking:** **4th / 18** **validated participants**
+**MIT STORM-AI** **Ranking:** **4th / 18** **validated participants**
 
 | **Phase 1.1 Public (Medium)** | **Phase 1.1 Public (Hard)** | **Public Score** | **Private Score** | **Model Score** | **Normalized Model Score** | **Report Score (Q)** |
 | --- | --- | --- | --- | --- | --- | --- |
