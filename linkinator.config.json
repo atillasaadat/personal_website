@@ -16,6 +16,7 @@
     "^https?://(www\\.)?sflmissions\\.com",
     "^https?://(www\\.)?cpom\\.org\\.uk",
     "^https?://(www\\.)?canadensys\\.com",
-    "^https?://(www\\.)?asc-csa\\.gc\\.ca"
+    "^https?://(www\\.)?asc-csa\\.gc\\.ca",
+    "^https?://(www\\.)?smallsat\\.org"
   ]
 }
