@@ -133,8 +133,11 @@ jobs:
           retention-days: 14
 
   # Builds the site and crawls every link, internal and external (see
-  # linkinator.config.json for the excluded bot-hostile hosts). The weekly
-  # link-rot crawl lives in links.yml.
+  # linkinator.config.json for the excluded bot-hostile hosts). ADVISORY: it is
+  # deliberately NOT in the deploy job's `needs`, so a dead or flaky third-party
+  # link (their outage, or a host blocking cloud IPs) can never hold up a
+  # deploy. A red run just means "look at the links". The weekly link-rot crawl
+  # lives in links.yml.
   links:
     name: Dead-link check
     runs-on: ubuntu-latest
@@ -153,7 +156,8 @@ jobs:
         run: npm run test:links
 
   # Deploy to Cloudflare Pages, then purge the CDN cache. Only on a push to
-  # main, and only once every job above has passed.
+  # main, and only once the unit, layout and Lighthouse jobs above have passed
+  # (the dead-link check is advisory and does not gate this).
   #
   # Purging matters because a redeploy does NOT invalidate objects already in
   # Cloudflare's edge cache: files with a stable path and a long TTL (the CV PDF
@@ -170,7 +174,7 @@ jobs:
   deploy:
     name: Deploy to Cloudflare Pages
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [functions, responsive, lighthouse, links]
+    needs: [functions, responsive, lighthouse]
     runs-on: ubuntu-latest
     # Never deploy two commits at once. A queued older deploy is dropped in
     # favour of the newer one, which is the one that should end up live.

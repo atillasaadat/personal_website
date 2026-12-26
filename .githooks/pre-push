@@ -1,22 +1,24 @@
 #!/usr/bin/env bash
 #
-# Pre-push gate: block pushing dead links live.
+# Pre-push check: warn about dead links before they go live. ADVISORY: it never
+# blocks the push.
 #
-# A fast local check before CI: it runs the same crawl as the CI "Dead-link
-# check" job (build the site, then linkinator over dist/) and aborts the push
-# on any broken internal or external link, so a dead link is caught in a
-# minute here instead of failing the ~10 minute CI run that gates the deploy.
+# It runs the same crawl as the CI "Dead-link check" job (build the site, then
+# linkinator over dist/) so a broken internal or external link shows up here in
+# a minute. External links break for reasons that are not ours (a third-party
+# outage, a host that blocks cloud IPs), so a failure is a prompt to look, not a
+# reason to stop shipping: the push always goes through.
 #
 # Enabled via `core.hooksPath` (see README / setup: `git config core.hooksPath .githooks`).
-# Bypass in a pinch (e.g. offline) with:  git push --no-verify
-set -euo pipefail
+# Skip the crawl entirely (e.g. offline) with:  git push --no-verify
+set -uo pipefail
 
 echo "🔗 pre-push: checking for dead links (build + crawl)..."
 
 if npm run --silent test:links; then
-  echo "✅ pre-push: no dead links, pushing."
+  echo "✅ pre-push: no dead links."
 else
-  echo "❌ pre-push: dead link(s) found above. Push aborted."
-  echo "   Fix them, or bypass with: git push --no-verify"
-  exit 1
+  echo "⚠️  pre-push: dead link(s) found above. Pushing anyway; check whether any need changing."
 fi
+
+exit 0

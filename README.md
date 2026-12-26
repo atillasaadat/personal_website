@@ -208,9 +208,9 @@ npx wrangler pages dev dist                                # static site + Funct
 - **Function unit tests**: the analytics and country-block Cloudflare Functions (no browser, seconds).
 - **Responsive layout tests**, one job per engine (Chromium, WebKit, Firefox): the Playwright suite from section 5. Each uploads a **`playwright-report-<engine>` artifact** with per-device screenshots and failure traces.
 - **Lighthouse budgets**, mobile and desktop: the page-speed budgets from section 5.
-- **Dead-link check**: builds the site and crawls every link.
+- **Dead-link check** (advisory): builds the site and crawls every link. A red result means some link needs a look; it does not block the deploy.
 
-On a push to `main`, a final **Deploy to Cloudflare Pages** job runs **only after all of the above pass**: it builds, publishes with `wrangler pages deploy`, and purges the Cloudflare cache. A red test means the site stays on the last good version. (This relies on Cloudflare's own automatic production deployments being switched off; see section 6.) `links.yml` separately re-runs the link crawl every Monday to catch external link rot, and `purge-cache.yml` is a manual "purge now" button.
+On a push to `main`, a final **Deploy to Cloudflare Pages** job runs **only after the unit, layout and Lighthouse jobs pass** (the dead-link check does not gate it): it builds, publishes with `wrangler pages deploy`, and purges the Cloudflare cache. A red test means the site stays on the last good version. (This relies on Cloudflare's own automatic production deployments being switched off; see section 6.) `links.yml` separately re-runs the link crawl every Monday to catch external link rot, and `purge-cache.yml` is a manual "purge now" button.
 
 ---
 
