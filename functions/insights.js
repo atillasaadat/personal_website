@@ -75,7 +75,7 @@ function buildEngagement(rows, dlByVid, evByVid) {
     let cur = null;
     for (const r of vrows) {
       if (!cur || r.ts - cur.lastTs > SESSION_GAP) {
-        cur = { start: r.ts, lastTs: r.ts, pages: [] };
+        cur = { start: r.ts, lastTs: r.ts, pages: [], tz: r.tz || null };
         sessions.push(cur);
       }
       cur.pages.push({ ts: r.ts, path: r.path, dur: r.dur || 0, scroll: r.scroll });
@@ -98,8 +98,11 @@ function buildEngagement(rows, dlByVid, evByVid) {
     }
     // Most-recent non-empty org / geo for this visitor.
     let org = null, country = null, region = null, city = null;
+    let vtz = null, device = null, os = null, browser = null;
     for (let i = vrows.length - 1; i >= 0; i--) {
       const r = vrows[i];
+      if (!vtz && r.tz) vtz = r.tz;
+      if (!device && r.device) { device = r.device; os = r.os; browser = r.browser; }
       if (!org && r.org) org = r.org;
       if (!country && r.country) country = r.country;
       if (!region && r.region) region = r.region;
@@ -120,7 +123,7 @@ function buildEngagement(rows, dlByVid, evByVid) {
     score += (ev.outbound || 0) * 1;
     if (kind === 'company' || kind === 'institution') score += 4;
     profiles.push({
-      vid, org, kind, country, region, city,
+      vid, org, kind, country, region, city, tz: vtz, device, os, browser,
       sessions: sessions.length, views: vrows.length, pages: paths.size,
       projects: projects.size, dwell, dl, ev, score,
       firstSeen: vrows[0].ts, lastSeen: vrows[vrows.length - 1].ts,
@@ -139,11 +142,30 @@ function buildEngagement(rows, dlByVid, evByVid) {
   };
 }
 
-// Compact "YYYY-MM-DD HH:MM" of an instant, in the viewer's timezone.
-function fmtWhen(ts, tz) {
-  const p = tzParts(ts, tz);
-  const pad = (n) => String(n).padStart(2, '0');
-  return `${p.y}-${pad(p.m)}-${pad(p.d)} ${pad(p.hh)}:${pad(p.mm)}`;
+// When a visitor was seen, as "Dec 26, 3:42 PM PST": in the *visitor's* local
+// timezone (Cloudflare's cf.timezone, stored per visit), 12-hour with AM/PM and
+// the zone abbreviation so it is unambiguous. Hovering shows the same instant in
+// the dashboard viewer's own timezone. Visits recorded before the timezone was
+// stored have none, so those fall back to the viewer's timezone, shown muted.
+function fmtSeen(ts, visitorTz, viewerTz) {
+  const own = validTz(visitorTz);
+  const fmt = (zone) =>
+    new Intl.DateTimeFormat('en-US', {
+      timeZone: zone, month: 'short', day: 'numeric',
+      hour: 'numeric', minute: '2-digit', hour12: true, timeZoneName: 'short',
+    }).format(ts);
+  if (!own) {
+    return `<span class="muted" title="Visitor timezone not recorded; shown in your time">${esc(fmt(viewerTz))}</span>`;
+  }
+  return `<span title="Your time: ${esc(fmt(viewerTz))}">${esc(fmt(own))}</span>`;
+}
+
+// "Phone iOS · Safari": a visitor's device, as recorded from the User-Agent.
+const DEVICE_LABEL = { phone: 'Phone', tablet: 'Tablet', desktop: 'Desktop' };
+function deviceLabel(p) {
+  if (!p.device) return '<span class="muted">&middot;</span>';
+  const rest = [p.os, p.browser].filter((x) => x && x !== 'Other').map(esc).join(' &middot; ');
+  return `<span class="dev ${esc(p.device)}">${esc(DEVICE_LABEL[p.device] || p.device)}</span>${rest ? ` <span class="nw">${rest}</span>` : ''}`;
 }
 
 // A visitor's identity label: org + kind tag when it's a company/institution,
@@ -307,7 +329,7 @@ function fileLabel(p) {
   return esc(s.split('/').filter(Boolean).pop() || s || '?');
 }
 
-function page({ range, fromStr, toStr, label, tz, engagedOnly, modeCounts, totals, geo, topPages, countries, regions, cities, orgs, refs, sources, dwell, pageDur, downloads, downloadTotal, engagement, clicks, pageScroll }) {
+function page({ range, fromStr, toStr, label, tz, engagedOnly, modeCounts, totals, geo, topPages, countries, regions, cities, orgs, refs, sources, dwell, pageDur, downloads, downloadTotal, engagement, clicks, pageScroll, devices }) {
   const today = ymd(Date.now(), tz);
 
   // A cell of average scroll depth (percent), muted when unknown.
@@ -329,12 +351,13 @@ function page({ range, fromStr, toStr, label, tz, engagedOnly, modeCounts, total
             <td class="num">${p.projects ? p.projects : '<span class="muted">0</span>'}</td>
             <td class="num">${durCell(p.dwell)}</td>
             <td>${signalBadges(p)}</td>
-            <td class="num">${fmtWhen(p.lastSeen, tz)}</td>
+            <td>${deviceLabel(p)}</td>
+            <td class="num nw">${fmtSeen(p.lastSeen, p.tz, tz)}</td>
             <td class="num"><strong>${p.score}</strong></td>
           </tr>`,
         )
         .join('')
-    : '<tr><td colspan="8" class="empty">No engaged visitors in this range yet.</td></tr>';
+    : '<tr><td colspan="9" class="empty">No engaged visitors in this range yet.</td></tr>';
 
   const journeyBlocks = board.slice(0, 8).length
     ? board
@@ -348,10 +371,10 @@ function page({ range, fromStr, toStr, label, tz, engagedOnly, modeCounts, total
                     `<li><span class="jp">${esc(pg.path)}</span> <span class="muted">${durCell(pg.dur)}${Number.isFinite(pg.scroll) && pg.scroll > 0 ? ` &middot; ${Math.round(pg.scroll)}% read` : ''}</span></li>`,
                 )
                 .join('');
-              return `<div class="sess"><div class="sess-h">Session ${i + 1} &middot; ${fmtWhen(s.start, tz)} &middot; ${s.pages.length} page${s.pages.length === 1 ? '' : 's'}</div><ol>${items}</ol></div>`;
+              return `<div class="sess"><div class="sess-h">Session ${i + 1} &middot; ${fmtSeen(s.start, s.tz || p.tz, tz)} &middot; ${s.pages.length} page${s.pages.length === 1 ? '' : 's'}</div><ol>${items}</ol></div>`;
             })
             .join('');
-          return `<details class="journey"><summary>${visitorLabel(p)} <span class="muted">&middot; ${p.sessions} visit${p.sessions === 1 ? '' : 's'} &middot; ${p.views} views &middot; ${fmtDur(p.dwell) || '0s'} &middot; score ${p.score}</span></summary>${sessHtml}</details>`;
+          return `<details class="journey"><summary>${visitorLabel(p)} <span class="muted">&middot; ${p.sessions} visit${p.sessions === 1 ? '' : 's'} &middot; ${p.views} views &middot; ${fmtDur(p.dwell) || '0s'} &middot; ${deviceLabel(p)} &middot; score ${p.score}</span></summary>${sessHtml}</details>`;
         })
         .join('')
     : '<p class="empty">No visitor journeys in this range yet.</p>';
@@ -395,6 +418,28 @@ function page({ range, fromStr, toStr, label, tz, engagedOnly, modeCounts, total
       <a class="seg${engagedOnly ? ' active' : ''}" href="?${rangeBase}"${engagedOnly ? ' aria-current="true"' : ''}>Exclude bots <span class="c">${modeCounts.engViews}</span></a>
       <a class="seg${engagedOnly ? '' : ' active'}" href="?${rangeBase}&data=all"${engagedOnly ? '' : ' aria-current="true"'}>All traffic <span class="c">${modeCounts.rawViews}</span></a>
     </div>`;
+
+  const devTypes = (devices && devices.types) || [];
+  const devTotal = devTypes.reduce((n, r) => n + r.visitors, 0);
+  const devCards = ['phone', 'tablet', 'desktop']
+    .map((k) => {
+      const r = devTypes.find((x) => x.device === k);
+      const v = r ? r.visitors : 0;
+      const pct = devTotal ? Math.round((v / devTotal) * 100) + '%' : '&middot;';
+      return `<div class="card"><div class="n">${v}</div><div class="l">${DEVICE_LABEL[k]} &middot; ${pct}</div></div>`;
+    })
+    .join('');
+  const devRows = ((devices && devices.combos) || []).length
+    ? devices.combos
+        .map(
+          (r) => `<tr>
+            <td>${deviceLabel(r)}</td>
+            <td class="num">${r.visitors}</td>
+            <td class="num">${r.views}</td>
+          </tr>`,
+        )
+        .join('')
+    : '<tr><td colspan="3" class="empty">No device data in this range yet (recorded from visits after the device update).</td></tr>';
 
   const geoRows = geo.length
     ? geo
@@ -604,6 +649,12 @@ function page({ range, fromStr, toStr, label, tz, engagedOnly, modeCounts, total
   .tag.company { color:#5eead4; background:rgba(94,234,212,0.14); border-color:rgba(94,234,212,0.4); }
   .tag.isp { color:#94a3b8; background:rgba(148,163,184,0.1); }
   .tag.hosting { color:#fbbf24; background:rgba(251,191,36,0.1); }
+  .nw { white-space:nowrap; }
+  .dev { display:inline-block; font-size:0.62rem; text-transform:uppercase; letter-spacing:0.05em;
+         padding:1px 6px; border-radius:4px; border:1px solid var(--line, rgba(127,141,176,0.3)); color:#e6edf7; }
+  .dev.phone { color:#f9a8d4; background:rgba(244,114,182,0.12); border-color:rgba(244,114,182,0.4); }
+  .dev.tablet { color:#fdba74; background:rgba(251,146,60,0.12); border-color:rgba(251,146,60,0.4); }
+  .dev.desktop { color:#93c5fd; background:rgba(96,165,250,0.12); border-color:rgba(96,165,250,0.4); }
   .tag.unknown { color:#7f8db0; background:rgba(127,141,176,0.1); }
   .tag.email { color:#fca5a5; background:rgba(248,113,113,0.14); border-color:rgba(248,113,113,0.4); }
   .tag.social { color:#7ea8ff; background:rgba(126,168,255,0.14); border-color:rgba(126,168,255,0.4); }
@@ -649,6 +700,9 @@ function page({ range, fromStr, toStr, label, tz, engagedOnly, modeCounts, total
   .leaflet-control-attribution a { color:#7ea8ff !important; }
   @media (max-width:680px){ .cards{ grid-template-columns:repeat(2,1fr); } .cards.stats{ grid-template-columns:repeat(2,1fr); } .grid2{ grid-template-columns:1fr; } }
   @media (max-width:560px){ .daterange{ margin-left:0; } }
+  /* Wide tables (the visitor board has nine columns) scroll inside themselves on
+     a phone instead of dragging the whole page sideways. */
+  @media (max-width:1000px){ table { display:block; overflow-x:auto; max-width:100%; } .grid2 > div { min-width:0; } }
 </style>
 </head><body><div class="wrap">
   <h1>Visitor Insights</h1>
@@ -682,7 +736,7 @@ function page({ range, fromStr, toStr, label, tz, engagedOnly, modeCounts, total
 
   <h2>High-intent visitors <span class="hint">ranked by engagement: returning visits, pages &amp; projects viewed, time on site, CV download, and email/social clicks. Always excludes single-page zero-dwell bots.</span></h2>
   <table class="board">
-    <thead><tr><th>Visitor</th><th class="num">Visits</th><th class="num">Pages</th><th class="num">Projects</th><th class="num">Time</th><th>Signals</th><th class="num">Last seen</th><th class="num">Score</th></tr></thead>
+    <thead><tr><th>Visitor</th><th class="num">Visits</th><th class="num">Pages</th><th class="num">Projects</th><th class="num">Time</th><th>Signals</th><th>Device</th><th class="num">Last seen</th><th class="num">Score</th></tr></thead>
     <tbody>${boardRows}</tbody>
   </table>
 
@@ -746,6 +800,13 @@ function page({ range, fromStr, toStr, label, tz, engagedOnly, modeCounts, total
   <table>
     <thead><tr><th>Type / target</th><th>Country</th><th>Organization / network</th><th class="num">Clicks</th></tr></thead>
     <tbody>${clickRows}</tbody>
+  </table>
+
+  <h2>Devices <span class="hint">what visitors browse on, from the User-Agent (visits recorded since device tracking was added)</span></h2>
+  <div class="cards stats">${devCards}</div>
+  <table>
+    <thead><tr><th>Device &middot; OS &middot; browser</th><th class="num">Visitors</th><th class="num">Views</th></tr></thead>
+    <tbody>${devRows}</tbody>
   </table>
 
   <h2>By location</h2>
@@ -1256,9 +1317,10 @@ export async function onRequestGet({ request, env }) {
     dwell = { avgVisit: null, avgPage: null }, pageDur = {},
     downloads = [], downloadTotal = { total: 0, visitors: 0 },
     engagement = { profiles: [], sessions: {} }, clicks = [], pageScroll = {},
+    devices = { types: [], combos: [] },
   ) =>
     new Response(
-      page({ range, fromStr, toStr, label, tz, engagedOnly, modeCounts, totals, geo, topPages, countries, regions, cities, orgs, refs, sources, dwell, pageDur, downloads, downloadTotal, engagement, clicks, pageScroll }),
+      page({ range, fromStr, toStr, label, tz, engagedOnly, modeCounts, totals, geo, topPages, countries, regions, cities, orgs, refs, sources, dwell, pageDur, downloads, downloadTotal, engagement, clicks, pageScroll, devices }),
       {
         headers: {
           ...SECURITY_HEADERS,
@@ -1487,24 +1549,53 @@ export async function onRequestGet({ request, env }) {
     // pageview rows joined with per-visitor downloads + click events), the
     // click table, and per-page scroll depth. The `events`/`scroll` schema are
     // later migrations, so wrap the whole block and degrade to empty if absent.
+    // Device breakdown (columns from a later migration: empty until applied).
+    let deviceStats = { types: [], combos: [] };
+    try {
+      const t = await db
+        .prepare(
+          `SELECT device, COUNT(*) AS views, COUNT(DISTINCT vid) AS visitors
+           FROM pageviews WHERE ts >= ? AND ts < ? AND device IS NOT NULL${eng}
+           GROUP BY device ORDER BY visitors DESC`,
+        )
+        .bind(start, end, ...engArgs)
+        .all();
+      const c = await db
+        .prepare(
+          `SELECT device, os, browser, COUNT(*) AS views, COUNT(DISTINCT vid) AS visitors
+           FROM pageviews WHERE ts >= ? AND ts < ? AND device IS NOT NULL${eng}
+           GROUP BY device, os, browser ORDER BY visitors DESC, views DESC LIMIT 30`,
+        )
+        .bind(start, end, ...engArgs)
+        .all();
+      deviceStats = { types: t.results || [], combos: c.results || [] };
+    } catch (e) {
+      // device columns not migrated yet
+    }
+
     let engagement = { profiles: [], sessions: {} };
     let clicks = [];
     let pageScroll = {};
     try {
-      const engRows = await db
-        .prepare(
-          `SELECT ts, vid, path, dur, scroll, org, country, region, city
-           FROM pageviews
-           WHERE ts >= ? AND ts < ?
-             AND vid IN (
-               SELECT vid FROM pageviews WHERE ts >= ? AND ts < ?
-               GROUP BY vid
-               HAVING COUNT(*) > 1
-                  OR MAX(CASE WHEN dur IS NOT NULL AND dur > 0 THEN 1 ELSE 0 END) = 1)
-           ORDER BY vid, ts LIMIT 5000`,
-        )
-        .bind(start, end, start, end)
-        .all();
+      // tz/device/os/browser come from a later migration (migrations.sql). Until
+      // it is applied on the deployed database, ask for the older columns only,
+      // so the board, sessions and journeys keep working without them.
+      const engSql = (cols) =>
+        `SELECT ts, vid, path, dur, scroll, org, country, region, city${cols}
+         FROM pageviews
+         WHERE ts >= ? AND ts < ?
+           AND vid IN (
+             SELECT vid FROM pageviews WHERE ts >= ? AND ts < ?
+             GROUP BY vid
+             HAVING COUNT(*) > 1
+                OR MAX(CASE WHEN dur IS NOT NULL AND dur > 0 THEN 1 ELSE 0 END) = 1)
+         ORDER BY vid, ts LIMIT 5000`;
+      let engRows;
+      try {
+        engRows = await db.prepare(engSql(', tz, device, os, browser')).bind(start, end, start, end).all();
+      } catch (e) {
+        engRows = await db.prepare(engSql('')).bind(start, end, start, end).all();
+      }
 
       const dlRes = await db
         .prepare(`SELECT vid, COUNT(*) AS n FROM downloads WHERE ts >= ? AND ts < ? GROUP BY vid`)
@@ -1567,6 +1658,7 @@ export async function onRequestGet({ request, env }) {
       engagement,
       clicks,
       pageScroll,
+      deviceStats,
     );
   } catch (e) {
     // most likely: schema.sql not applied yet (no such table: pageviews)

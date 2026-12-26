@@ -4,6 +4,8 @@
 // out bots/crawlers/scanners so only genuine human visits are recorded into D1.
 // Analytics must never break the page, so every failure is swallowed.
 
+import { deviceInfo } from './_device.js';
+
 const PIXEL = Uint8Array.from([
   0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0x01, 0x00, 0x01, 0x00, 0x80, 0x00, 0x00,
   0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0x21, 0xf9, 0x04, 0x01, 0x00, 0x00, 0x00,
@@ -189,27 +191,51 @@ export async function onRequestGet({ request, env }) {
   // exact row with how long the visitor stayed.
   const pvid = (url.searchParams.get('i') || '').replace(/[^a-zA-Z0-9-]+/g, '').slice(0, 64) || null;
 
+  // Device (from the UA; `tp` is navigator.maxTouchPoints, which is how an iPad
+  // that presents a Mac UA is told apart) and the visitor's own timezone, which
+  // Cloudflare resolves from their IP (an IANA name such as America/Chicago), so
+  // the dashboard can show when they visited in their local time.
+  const { device, os, browser } = deviceInfo(
+    request.headers.get('User-Agent'),
+    parseInt(url.searchParams.get('tp'), 10),
+  );
+  const tz = /^[A-Za-z_]+(?:\/[A-Za-z0-9_+\-]+){1,2}$/.test(cf.timezone || '') ? cf.timezone : null;
+
+  const row = [
+    Date.now(),
+    path,
+    cf.city || null,
+    cf.region || null,
+    cf.country || null,
+    Number.isFinite(lat) ? lat : null,
+    Number.isFinite(lng) ? lng : null,
+    Number.isFinite(asn) ? asn : null,
+    cf.asOrganization || null,
+    ref,
+    source,
+    pvid,
+    vid,
+  ];
   try {
     if (env.DB) {
-      await env.DB.prepare(
-        'INSERT INTO pageviews (ts, path, city, region, country, lat, lng, asn, org, ref, source, pvid, vid) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-      )
-        .bind(
-          Date.now(),
-          path,
-          cf.city || null,
-          cf.region || null,
-          cf.country || null,
-          Number.isFinite(lat) ? lat : null,
-          Number.isFinite(lng) ? lng : null,
-          Number.isFinite(asn) ? asn : null,
-          cf.asOrganization || null,
-          ref,
-          source,
-          pvid,
-          vid,
+      try {
+        await env.DB.prepare(
+          'INSERT INTO pageviews (ts, path, city, region, country, lat, lng, asn, org, ref, source, pvid, vid, device, os, browser, tz) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         )
-        .run();
+          .bind(...row, device, os, browser, tz)
+          .run();
+      } catch (e) {
+        // The device/tz columns come from a migration (migrations.sql). If this
+        // ran before it was applied, record the visit without them rather than
+        // losing it: every error here is swallowed, so a missing column would
+        // otherwise stop the site recording visitors with nothing to say so.
+        if (!/no such column|has no column named/i.test(String((e && e.message) || e))) throw e;
+        await env.DB.prepare(
+          'INSERT INTO pageviews (ts, path, city, region, country, lat, lng, asn, org, ref, source, pvid, vid) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        )
+          .bind(...row)
+          .run();
+      }
     }
   } catch (e) {
     // ignore: a failed analytics write must not affect the visitor

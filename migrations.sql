@@ -78,6 +78,16 @@ CREATE INDEX IF NOT EXISTS idx_events_ts   ON events(ts);
 CREATE INDEX IF NOT EXISTS idx_events_vid  ON events(vid);
 CREATE INDEX IF NOT EXISTS idx_events_kind ON events(kind);
 
+-- Migration: device (from the User-Agent) and the visitor's own timezone, so the
+-- dashboard can show what they visited on and when in their local time. Apply
+-- BEFORE deploying the track.js change (track.js falls back to the old insert
+-- if these are missing, but then records no device/tz). Re-runs error
+-- harmlessly if a column already exists.
+ALTER TABLE pageviews ADD COLUMN device TEXT;
+ALTER TABLE pageviews ADD COLUMN os TEXT;
+ALTER TABLE pageviews ADD COLUMN browser TEXT;
+ALTER TABLE pageviews ADD COLUMN tz TEXT;
+
 -- The site wasn't public before bot-filtering was added, so the pre-launch rows
 -- are all crawlers/scanners. To start clean, also run:
 --   npx wrangler d1 execute site-analytics --remote --command "DELETE FROM pageviews;"

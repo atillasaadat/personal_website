@@ -5,7 +5,7 @@ import { onRequestGet as track } from '../../functions/track.js';
 import { onRequestPost as trackDwell } from '../../functions/track.js';
 // @ts-expect-error - plain JS Cloudflare Pages Function, no types
 import { onRequestGet as dashboard, onRequestPost as dashboardPost } from '../../functions/insights.js';
-import { createTestDb, beacon, type TestDb } from './_analytics';
+import { createTestDb, beacon, HOME_CF, type TestDb } from './_analytics';
 
 // End-to-end check of the analytics pipeline against a throwaway in-memory
 // database: a visit goes through the real beacon (track.js) and must then show
@@ -234,4 +234,64 @@ test('renders an empty dashboard rather than failing when there is no data', asy
   const stat = cards(await (await view()).text());
   expect(stat['Engaged visitors']).toBe('0');
   expect(stat['Engaged views']).toBe('0');
+});
+
+test.describe('device and visitor-local time', () => {
+  const IPHONE =
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
+
+  async function iphoneVisitAt(utc: number, timezone: string | null) {
+    const pvid = 'pv-dev';
+    await track({
+      request: beacon(`?p=%2F&i=${pvid}`, {
+        cookie: 'vid=v-dev',
+        headers: { 'User-Agent': IPHONE },
+        cf: { ...HOME_CF, ...(timezone ? { timezone } : { timezone: undefined }) },
+      }),
+      env: env(),
+    });
+    await trackDwell({
+      request: beacon(`?i=${pvid}&d=45000&sd=70`, { cookie: 'vid=v-dev', method: 'POST' }),
+      env: env(),
+    });
+    db.query('UPDATE pageviews SET ts = ?', utc);
+  }
+  // 22:42 UTC on 20 Dec 2026 (fixed, and safely in the past)
+  const WHEN = Date.UTC(2026, 11, 20, 22, 42);
+
+  test("shows when a visitor was seen in the visitor's own timezone, with AM/PM", async () => {
+    await iphoneVisitAt(WHEN, 'America/Chicago');
+    const html = await (await view()).text();
+    expect(html).toContain('Dec 20, 4:42 PM CST'); // Chicago, not UTC and not 24-hour
+    expect(html).not.toContain('22:42');
+  });
+
+  test('a visitor on the other side of the date line sees their own date', async () => {
+    await iphoneVisitAt(WHEN, 'Asia/Tokyo');
+    expect(await (await view()).text()).toContain('Dec 21, 7:42 AM GMT+9');
+  });
+
+  test('visits recorded without a timezone fall back to the viewer\'s, shown muted', async () => {
+    await iphoneVisitAt(WHEN, null);
+    const html = await (await view('?range=all', `ipw=${PASSWORD}; tz=America/New_York`)).text();
+    expect(html).toMatch(/class="muted" title="Visitor timezone not recorded[^"]*">Dec 20, 5:42 PM EST/);
+  });
+
+  test("lists the visitor's device on the board and in the device breakdown", async () => {
+    await iphoneVisitAt(WHEN, 'America/Chicago');
+    const html = await (await view()).text();
+    expect(html).toMatch(/<span class="dev phone">Phone<\/span> <span class="nw">iOS &middot; Safari<\/span>/);
+    expect(html).toContain('<h2>Devices');
+    expect(html).toMatch(/<div class="n">1<\/div><div class="l">Phone &middot; 100%<\/div>/);
+  });
+
+  test('the board still renders when the device columns have not been migrated yet', async () => {
+    await iphoneVisitAt(WHEN, 'America/Chicago');
+    for (const c of ['device', 'os', 'browser', 'tz']) db.query(`ALTER TABLE pageviews DROP COLUMN ${c}`);
+    const html = await (await view()).text();
+    expect(html).toContain('Toronto, CA'); // the visitor is still on the High-intent board
+    expect(html).toContain('<h2>Devices');
+    expect(html).toContain('No device data in this range yet');
+    expect(html).toMatch(/title="Visitor timezone not recorded/); // time falls back to the viewer's
+  });
 });

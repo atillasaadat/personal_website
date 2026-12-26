@@ -83,6 +83,7 @@ export const HOME_CF = {
   longitude: '-79.3832',
   asn: 812,
   asOrganization: 'Rogers Communications Canada Inc.',
+  timezone: 'America/Toronto',
 };
 
 /** Headers a real browser sends for the beacon's `new Image().src` load. */

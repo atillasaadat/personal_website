@@ -23,6 +23,10 @@ CREATE TABLE IF NOT EXISTS pageviews (
   pvid    TEXT,               -- per-pageview id, links a view to its dwell report
   dur     INTEGER,            -- active time on the page, ms (filled on page leave)
   scroll  INTEGER,            -- max scroll depth reached, percent 0-100 (page leave)
+  device  TEXT,               -- 'phone' | 'tablet' | 'desktop' (from the User-Agent)
+  os      TEXT,               -- iOS, iPadOS, Android, macOS, Windows, ChromeOS, Linux
+  browser TEXT,               -- Safari, Chrome, Edge, Firefox, ... or an in-app browser
+  tz      TEXT,               -- visitor's IANA timezone (cf.timezone), to show their local time
   vid     TEXT    NOT NULL    -- anonymous per-visitor id (cookie)
 );
 

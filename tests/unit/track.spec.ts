@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 // @ts-expect-error - plain JS Cloudflare Pages Function, no types
 import { onRequestGet, onRequestPost } from '../../functions/track.js';
-import { createTestDb, beacon, vidFrom, type TestDb } from './_analytics';
+import { createTestDb, beacon, vidFrom, HOME_CF, type TestDb } from './_analytics';
 
 // The pageview beacon is the one place a visit can be lost silently: every DB
 // write in track.js is wrapped in a try/catch that swallows the error, because
@@ -297,4 +297,64 @@ test('serves the pixel and never throws when the database binding is missing', a
     env: {},
   });
   expect(post.status).toBe(204);
+});
+
+test.describe('device and visitor timezone', () => {
+  const IPHONE =
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
+  const MAC_SAFARI =
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15';
+  const row = () =>
+    db.query<{ device: string; os: string; browser: string; tz: string | null }>(
+      'SELECT device, os, browser, tz FROM pageviews',
+    )[0];
+
+  test('records the device class, OS and browser from the User-Agent', async () => {
+    await onRequestGet({
+      request: beacon('?p=%2F&i=pv-d', { cookie: COOKIE, headers: { 'User-Agent': IPHONE } }),
+      env: env(),
+    });
+    expect(row()).toMatchObject({ device: 'phone', os: 'iOS', browser: 'Safari' });
+  });
+
+  test('a Mac-looking UA with a touch screen is an iPad', async () => {
+    await onRequestGet({
+      request: beacon('?p=%2F&i=pv-ipad&tp=5', { cookie: COOKIE, headers: { 'User-Agent': MAC_SAFARI } }),
+      env: env(),
+    });
+    expect(row()).toMatchObject({ device: 'tablet', os: 'iPadOS' });
+  });
+
+  test('without touch points the same UA is a Mac', async () => {
+    await onRequestGet({
+      request: beacon('?p=%2F&i=pv-mac&tp=0', { cookie: COOKIE, headers: { 'User-Agent': MAC_SAFARI } }),
+      env: env(),
+    });
+    expect(row()).toMatchObject({ device: 'desktop', os: 'macOS' });
+  });
+
+  test("records the visitor's own timezone from Cloudflare", async () => {
+    await onRequestGet({
+      request: beacon('?p=%2F&i=pv-tz', { cookie: COOKIE, cf: { ...HOME_CF, timezone: 'Asia/Tokyo' } }),
+      env: env(),
+    });
+    expect(row().tz).toBe('Asia/Tokyo');
+  });
+
+  test('drops a timezone that is not an IANA name', async () => {
+    await onRequestGet({
+      request: beacon('?p=%2F&i=pv-badtz', { cookie: COOKIE, cf: { ...HOME_CF, timezone: "x'; DROP TABLE pageviews;--" } }),
+      env: env(),
+    });
+    expect(row().tz).toBeNull();
+    expect(db.count('pageviews')).toBe(1);
+  });
+
+  test('still records the visit when the device columns have not been migrated yet', async () => {
+    // The deployed database only gets these columns when migrations.sql is
+    // applied; a beacon that ran first must not lose the visit.
+    for (const c of ['device', 'os', 'browser', 'tz']) db.query(`ALTER TABLE pageviews DROP COLUMN ${c}`);
+    await onRequestGet({ request: beacon('?p=%2Fpost%2Fx&i=pv-old', { cookie: COOKIE }), env: env() });
+    expect(db.query<{ path: string }>('SELECT path FROM pageviews')).toEqual([{ path: '/post/x' }]);
+  });
 });

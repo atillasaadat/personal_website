@@ -310,6 +310,7 @@ const structuredData = {
               '&r=' + encodeURIComponent(document.referrer || '') +
               (src ? '&s=' + encodeURIComponent(src) : '') +
               '&i=' + encodeURIComponent(pvid) +
+              '&tp=' + (navigator.maxTouchPoints || 0) +
               '&t=' + Date.now();
           }
         } catch (e) {}
