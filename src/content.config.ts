@@ -7,6 +7,7 @@ const posts = defineCollection({
     title: z.string(),
     description: z.string(),
     date: z.coerce.date(),
+    updated: z.coerce.date().optional(), // shown beside the date when set
     cover: z.string().optional(),
     tags: z.array(z.string()).default([]),
     highlight: z.string().optional(), // award/recognition callout shown on cards

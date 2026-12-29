@@ -8,13 +8,14 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const { title, description, date, tags, cover, highlight, highlightHref } = post.data;
-const dateFmt = date.toLocaleDateString('en-US', {
+const { title, description, date, updated, tags, cover, highlight, highlightHref } = post.data;
+const fmtDate = (d: Date) => d.toLocaleDateString('en-US', {
   year: 'numeric',
   month: 'long',
   day: 'numeric',
   timeZone: 'UTC',
 });
+const dateFmt = fmtDate(date);
 
 const SITE = (Astro.site?.toString() || 'https://atillasaadat.com/').replace(/\/$/, '');
 const url = new URL(Astro.url.pathname, Astro.site).toString();
@@ -33,7 +34,7 @@ const articleLd = {
   description,
   image: articleImage,
   datePublished: published,
-  dateModified: published,
+  dateModified: (updated ?? date).toISOString(),
   author: { '@id': `${SITE}/#person` },
   publisher: { '@id': `${SITE}/#person` },
   ...(tags.length ? { keywords: tags.join(', ') } : {}),
@@ -65,7 +66,7 @@ const breadcrumbLd = {
   <article class="container section">
     <header class="post-head prose">
       <p class="kicker">
-        // PROJECT LOG &nbsp;·&nbsp; <time datetime={date.toISOString().slice(0, 10)}>{dateFmt}</time>
+        // PROJECT LOG &nbsp;·&nbsp; <time datetime={date.toISOString().slice(0, 10)}>{dateFmt}</time>{updated && <> &nbsp;·&nbsp; Updated <time datetime={updated.toISOString().slice(0, 10)}>{fmtDate(updated)}</time></>}
       </p>
       <h1>{title}</h1>
       <p class="desc">{description}</p>

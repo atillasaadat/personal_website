@@ -1,6 +1,6 @@
 ---
 title: "An Adaptive Telemetry Probe for Resource-Constrained Spacecraft Using F Prime"
-description: "Research on an adaptive, onboard telemetry probe for resource-constrained spacecraft, built on NASA JPL's F Prime and targeting the GPDM 6U CubeSat. Accepted to AIAA SciTech 2027, presenting in session SATS-06."
+description: "Flight software that lets a small satellite decide which telemetry to record and downlink, built on NASA JPL's F Prime for the GPDM CubeSat."
 date: 2026-06-15
 cover: "/media/adaptive-fprime-probe/gpdm.jpg"
 tags: ["Flight Software", "F Prime", "Telemetry"]
@@ -9,26 +9,22 @@ highlight: "Accepted · AIAA SciTech 2027 · Session SATS-06, Jan 13, 2027"
 
 ![GPDM 6U CubeSat flight hardware with deployed solar arrays. Image: NASA / Georgia Tech Space Systems Design Laboratory.](/media/adaptive-fprime-probe/gpdm.jpg)
 
-> **Status: accepted.** This paper has been accepted to the **AIAA SciTech Forum 2027** (Orlando, FL), with co-authors V. Bhosale, K. Bhardwaj, and A. Gavrilovska. I will present it in person in **session SATS-06, Small Satellite Software, Autonomy, and Operations**, on **January 13, 2027, 1:00 to 3:00 PM Eastern**. This page is a short overview and will be expanded once the work is published.
+> **Accepted to the AIAA SciTech Forum 2027** (Orlando, FL), with co-authors V. Bhosale, K. Bhardwaj, and A. Gavrilovska. I will present it in session SATS-06, Small Satellite Software, Autonomy, and Operations, on January 13, 2027, 1:00 to 3:00 PM Eastern. This page is a short overview, and I will expand it once the paper is published.
 
-## **The problem: telemetry on a starvation budget**
+## The problem
 
-Small spacecraft are flying more capable payloads on the same tiny power, downlink, and compute budgets. Telemetry is usually the first thing squeezed: operators want dense, high-rate insight into the bus and payload, but the radio link, the onboard storage, and the flight processor cannot afford to record and downlink everything all of the time. The result is a static, hand-tuned telemetry schedule that is conservative on a good day and blind on a bad one, exactly when something anomalous is happening and high-fidelity data matters most.
+Small spacecraft carry increasingly capable payloads on the same small power, downlink, and compute budgets. Operators want detailed, high-rate telemetry, but the radio, storage, and processor cannot record and downlink everything all the time. The usual answer is a fixed telemetry schedule, tuned by hand. It sends more than anyone needs on a quiet day, and too little when something goes wrong.
 
-This research asks a simple question: **what if the spacecraft decided, in flight, what telemetry was worth keeping?**
+## The approach
 
-## **The approach: an adaptive telemetry probe in F Prime**
+We are building a telemetry probe that runs onboard and decides what to sample, how often, and in how much detail, based on what the spacecraft is doing and how much power, storage, and downlink it has left. It backs off during quiet operations and increases resolution around events of interest.
 
-The work develops an **adaptive telemetry probe** that runs onboard and continuously adjusts what it samples, how often, and at what fidelity, based on the spacecraft's current state and resource headroom. Instead of a fixed packet schedule, the probe trades telemetry detail against power, storage, and downlink budgets in real time: it backs off during nominal, quiet operations and ramps up resolution around events of interest.
+The probe is built on [F Prime (F´)](https://github.com/nasa/fprime), NASA JPL's open-source flight software framework, which is used on many CubeSats and small spacecraft. Because it is made of F Prime components, it has standard command, telemetry, and parameter interfaces and can be reused on other F Prime missions.
 
-It is built on **NASA JPL's F Prime (F´)**, the open-source flight-software framework used across a growing set of CubeSat and small-spacecraft missions. Building the probe as F Prime components means it slots into a real flight-software architecture with its own command, telemetry, and parameter interfaces, rather than living as an offline analysis tool. That keeps the design portable across the many missions already standardized on F Prime.
+## Target mission: GPDM
 
-## **Target mission: GPDM**
+We are evaluating the probe against the **Green Propellant Dual Mode (GPDM)** mission, a NASA Marshall Space Flight Center technology demonstration built at the Georgia Tech Space Systems Design Laboratory. GPDM is a 6U CubeSat that uses one green propellant (ASCENT / AF-M315E) for both a chemical thruster and electrospray thrusters, to raise and lower its orbit in low Earth orbit. It is a good test case because the moments that need the most data are short maneuvers separated by long quiet periods.
 
-The probe is being evaluated against the **Green Propellant Dual Mode (GPDM)** mission, a NASA Marshall Space Flight Center technology demonstration built at the Georgia Tech Space Systems Design Laboratory. GPDM is a **6U CubeSat** whose primary payload is a dual-mode propulsion system that uses a single green monopropellant (ASCENT / AF-M315E) to feed both a chemical monopropellant thruster and electrospray thrusters, performing orbit-raising and lowering maneuvers in low Earth orbit. A propulsion-demonstration mission like GPDM is a demanding telemetry case: the interesting, data-hungry moments are short maneuver windows surrounded by long quiet cruise, which is exactly the regime an adaptive probe is meant to exploit.
+## Why it matters
 
-## **Why it matters**
-
-Adaptive, resource-aware telemetry pushes a piece of the ground operator's judgment onboard. For resource-constrained spacecraft, that means better coverage of the moments that matter without paying for it during the moments that don't, and a path toward more autonomous fault detection and event capture on missions that cannot afford a fat, always-on telemetry pipe.
-
-More detail, results, and references will follow with the AIAA SciTech 2027 publication and the SATS-06 presentation.
+On a spacecraft with little power or bandwidth, this means better data on the events that matter without paying for it the rest of the time. It is also a step toward spacecraft that detect faults and capture events on their own.

@@ -12,14 +12,10 @@ const posts = (await getCollection('posts')).sort(
 );
 
 const specialties = [
-  'Space Systems Engineering: Mission Design & Analysis',
-  'Attitude Determination & Control Systems (ADCS)',
-  'Guidance, Navigation, and Control (GNC)',
-  'Aerospace Avionics Engineering',
-  'Robotic Systems Dynamics Identification & Analysis',
-  'Full-Stack Software Engineering',
-  'Data Analysis & Machine Learning',
-  'Earth Observation Analysis',
+  'Guidance, navigation, and control (GNC)',
+  'Attitude determination and control (ADCS)',
+  'Mission design and analysis',
+  'Machine learning for spacecraft',
 ];
 
 const awardsData = [
@@ -90,7 +86,7 @@ const awardsData = [
     date: '2017-01',
     logo: '/media/awards/epicentre.png',
     title: 'Founders Program Series A Funding',
-    body: 'Awarded $5,000 Series-A funding from the UWindsor Winter Hackathon (diverted to WinSAT).',
+    body: 'Won $6,000 in startup funding at the UWindsor Winter Hackathon. $5,000 of it went to WinSAT instead of a startup.',
   },
 ];
 
@@ -120,7 +116,7 @@ const awards = await Promise.all(
         <p class="lede">
           Spacecraft GNC Engineer II at <a href="https://www.vastspace.com" target="_blank" rel="noopener">Vast</a> in Long Beach,
           and an M.S. Computer Science student at <a href="https://www.cc.gatech.edu/" target="_blank" rel="noopener">Georgia Tech</a>.
-          My research and work is focused on:
+          I work on:
         </p>
         <ul class="spec-list">
           {specialties.map((s) => <li>{s}</li>)}

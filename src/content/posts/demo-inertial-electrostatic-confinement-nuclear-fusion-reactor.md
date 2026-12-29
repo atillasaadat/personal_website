@@ -1,6 +1,6 @@
 ---
 title: "Demo. Inertial Electrostatic Confinement Nuclear Fusion Reactor"
-description: "Demonstration inertial electrostatic confinement nuclear fusion reactor: undergraduate nuclear engineering research project."
+description: "A demonstration fusor I started in high school and built in 2015, during my first year of university."
 date: 2016-07-26
 cover: "/media/covers/demo-inertial-electrostatic-confinement-nuclear-fusion-reactor.webp"
 tags: ["Nuclear", "Hardware", "Research"]
@@ -8,9 +8,11 @@ tags: ["Nuclear", "Hardware", "Research"]
 
 <div class="embed"><iframe src="https://www.youtube-nocookie.com/embed/gmG-I3wcUpw" title="Demo IEC fusor in operation" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
 
-During my high school junior year leading and into my freshman year of college, I embarked on a project focusing on the development of a demonstration inertial electrostatic confinement (IEC) fusor. The primary goal of this project was to assess diverse inner grid designs for peak performance, gauging success by the visible spectrum intensity stemming from the grid's geometry, anticipated to enhance fusion reactions. Powered by a 15kV neon sign transformer, the fusor ionizes atmospheric particles within its vacuum-sealed chamber. While its original blueprint called for the use of [Deuterium](https://en.wikipedia.org/wiki/Deuterium), a hydrogen isotope essential for effective fusion, budgetary constraints necessitated the postponement of this option to ensure both efficient experimentation and safety, especially considering neutron radiation protection.
+I started this demonstration inertial electrostatic confinement (IEC) fusor in high school and built it in 2015, during my first year of university. I wanted to find out which inner grid shape works best, using the brightness of the plasma as the measure.
 
-Presentation to Engineering Student Body during freshman year
+The fusor runs on a 15 kV neon sign transformer and ionizes the air left in its vacuum chamber. The original design called for [deuterium](https://en.wikipedia.org/wiki/Deuterium), the hydrogen isotope needed for actual fusion. I left it out because of the cost and the neutron shielding it would have required.
+
+*My presentation to the engineering student body in first year*
 
 <div class="slides"><iframe src="https://docs.google.com/presentation/d/e/2PACX-1vQ5Jnblx1WwFj2CBDWSRUjesNGhMmEBd-70SKw7ekygWb4dcuV4clTZRxO7AvVCHL4pFaK9cAoPDS-5/embed?start=false&loop=false&delayms=15000" title="Demo IEC fusor presentation" frameborder="0" loading="lazy" allowfullscreen></iframe></div>
 

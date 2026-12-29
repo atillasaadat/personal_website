@@ -138,18 +138,12 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   text-decoration-color: currentColor;
 }
 
-/* Running text is justified. Hyphenation is required, not optional: without it
-   a justified column stretches word spacing to fill the line and opens rivers
-   of white space, worst in the narrow single-column mobile layout. Scoped to
-   real prose paragraphs and list items, so short card blurbs, captions, table
-   cells, nav and chips keep their ragged right and are not stretched. */
+/* Running text is left-aligned (it was justified until Dec 2026, which opened
+   wide gaps between words, worst in the narrow phone column). */
 :is(.prose, .bio, .post-body) :is(p, li, blockquote, dd):not([class]),
 .lede,
 .intro {
-  text-align: justify;
-  text-justify: inter-word;
-  hyphens: auto;
-  -webkit-hyphens: auto;
+  text-wrap: pretty;
 }
 
 img, video { max-width: 100%; height: auto; border-radius: var(--radius); }

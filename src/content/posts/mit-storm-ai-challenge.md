@@ -1,6 +1,6 @@
 ---
 title: "MIT ARCLab STORM-AI Competition"
-description: "Placed 4th in the MIT ARCLab STORM-AI competition: real-time thermospheric density forecasting for LEO spacecraft with a BiGRU-attention network."
+description: "A neural network that forecasts upper-atmosphere density for satellites in low Earth orbit. It placed 4th in the MIT competition."
 date: 2025-05-30
 cover: "/media/covers/mit-storm-ai-challenge.mp4"
 tags: ["Machine Learning", "Space Weather", "PyTorch"]
@@ -9,33 +9,27 @@ highlight: "4th place: MIT ARCLab STORM-AI Challenge"
 
 <video autoplay muted loop playsinline preload="auto" poster="/media/mit-storm-ai-challenge/img00.jpg"><source src="/media/mit-storm-ai-challenge/vid00.mp4" type="video/mp4" /></video>
 
-**[Read the paper](https://www.researchgate.net/publication/393786213_Real-Time_Thermospheric_Density_Forecasting_with_a_Metric-Aligned_BiGRU-Attention_Network)** (4 pages, full method and ablations) · **[Code on GitHub](https://github.com/atillasaadat/stormai-mit-competition)** (MIT licensed: data loaders, training scripts, pretrained weights)
+[Read the paper](https://www.researchgate.net/publication/393786213_Real-Time_Thermospheric_Density_Forecasting_with_a_Metric-Aligned_BiGRU-Attention_Network) (4 pages, full method and ablations) · [Code on GitHub](https://github.com/atillasaadat/stormai-mit-competition) (MIT licensed: data loaders, training scripts, pretrained weights)
 
-## **Real-Time Thermospheric Density Forecasting with a BiGRU-Attention Network**
+## The problem
 
-*STORM-AI Phase 2 Project Recap*
+As of May 2025, about [11,700 active satellites](https://www.livescience.com/how-many-satellites-orbit-earth) were orbiting Earth, most of them in low Earth orbit (LEO). During a geomagnetic storm, the density of the upper atmosphere there can rise by an order of magnitude. That increases drag and makes it harder to predict where satellites will be, and which ones might collide. The existing models each have a drawback:
 
-### **Why I Tackled Thermospheric Density Forecasting:**
+- **Physics-based circulation models** (such as TIE-GCM and GITM) capture fine detail but take hours on a supercomputer for one 3-day forecast.
+- **Empirical models** (NRLMSISE-00, JB2008) respond in milliseconds but miss the cooling after a storm, and are often off by more than 40% during disturbances.
 
-Low-Earth Orbit (LEO) is no longer roomy real estate: more than **5,500 operational spacecraft already circle Earth**, and the mega-constellations on the launch manifest will multiply that figure in the next few years . When the Sun hurls a geomagnetic storm our way, the thermosphere can **swell by an order of magnitude**, amplifying drag and scrambling conjunction assessments. Today’s options are unsatisfying:
+I wanted a model as fast as the empirical ones that still handles storms well. The MIT ARCLab STORM-AI Challenge asked for exactly that: predict orbit-averaged density every 10 minutes for the next 72 hours. Entries were scored on orbital-density RMSE, with the early hours weighted most heavily, and had a strict runtime limit.
 
-- **First-principles general-circulation models** (e.g., TIE-GCM, GITM) track fine-scale physics but demand hours on a super-computer for a single 3-day forecast .
-- **Empirical climatologies** (NRLMSISE-00, JB2008) respond in milliseconds yet miss post-storm cooling and routinely stray by **> 40%** during disturbances .
+## The model
 
-I wanted a **real-time model that keeps the speed of climatologies but inherits the storm awareness of physics codes**. The MIT ARCLab **STORM-AI Challenge** supplied the perfect testbed: predict orbit-averaged density at 10-min cadence for the next 72 h, and be judged by an exponentially time-weighted OD-RMSE skill score. That precise metric, plus a hard runtime envelope, drove every design choice in my solution.
+Each training sample covers 60 days of hourly data (181 features × 1,440 time steps):
 
-### **A 60-Day History In, a 72-Hour Forecast Out:**
+- 168 channels from the OMNI2 dataset: solar wind plasma, interplanetary magnetic field, and geomagnetic indices, plus lagged copies at 1, 2, 3, 4, 6, and 12 h and a 3 h rolling mean
+- Six Keplerian elements, plus latitude, longitude, and altitude
+- Sine and cosine of longitude, day of year, and sidereal time
+- A background density ρ₀ for each sequence, used to remove the altitude trend so the network learns relative changes that carry over between satellites
 
-**Data buffet (181 features × 1,440 time-steps)**
-
-Each training sample is a 60-day slice of hourly drivers:
-
-- **168 dynamic OMNI2 channels**: solar-wind plasma, IMF components, geomagnetic indices, plus explicit lags at {1, 2, 3, 4, 6, 12} h and a 3 h rolling mean to expose multi-scale variability .
-- **Orbit context**: six Keplerian elements and derived latitude/longitude/altitude.
-- **Temporal encodings**: sin/cos of longitude, day-of-year, and sidereal time.
-- **Sequence-wise normalizer** ρ₀ removes altitude trends so the network learns relative fluctuations transferable across satellites .
-
-A two-stage scaler (quantile → standard) maps every feature to Ɲ(0, 1), taming proton-flux outliers and ensuring numeric stability.
+A two-stage scaler (quantile, then standard) maps every feature to N(0, 1), which keeps proton-flux outliers under control.
 
 <figure class="table-center">
 <table>
@@ -50,49 +44,24 @@ A two-stage scaler (quantile → standard) maps every feature to Ɲ(0, 1), tamin
 </table>
 </figure>
 
-The additive attention **automatically spotlighted the handful of storm-time hours that dominate drag errors**, giving the model storm “situational awareness” without deep stacks .
+The attention layer learned to focus on the few storm-time hours that cause most of the drag error, so the network did not need to be deep.
 
-**Metric-aligned training:**
-Loss is a **time-weighted MSE whose exponential kernel is** ***identical*** **to the OD-RMSE leaderboard weights**, so 95% of the gradient signal lives in the first ≈19 h of the horizon . AdamW, gradient clipping to 1.0, AMP, and early stopping land a converged model in ~4 h on a single RTX 3090 Ti; inference clocks in at a few milliseconds.
+The training loss is a time-weighted MSE with the same exponential weights as the competition score, so 95% of the gradient comes from the first 19 hours or so of the forecast. Training takes about 4 hours on a single RTX 3090 Ti with AdamW, gradient clipping at 1.0, mixed precision, and early stopping. A forecast takes a few milliseconds, fast enough for collision screening on the ground and possibly for drag compensation onboard.
 
-This end-to-end pipeline **hits real-time throughput, outperforms the transformer baseline, and ranks 4th on the Final leaderboard, all while running light enough for flight-dynamics servers or even on-board processors**.
+## Results
 
-## **Results:**
+I placed **4th of 18 validated participants**, with the highest report score in the competition. The model beat the official transformer baseline.
 
-**MIT STORM-AI** **Ranking:** **4th / 18** **validated participants**
-
-| **Phase 1.1 Public (Medium)** | **Phase 1.1 Public (Hard)** | **Public Score** | **Private Score** | **Model Score** | **Normalized Model Score** | **Report Score (Q)** |
+| Phase 1.1 Public (Medium) | Phase 1.1 Public (Hard) | Public Score | Private Score | Model Score | Normalized Model Score | Report Score (Q) |
 | --- | --- | --- | --- | --- | --- | --- |
-| 0.6784 | 0.5398 | 0.5675 | 0.1156 | 0.4998 | **0.7094** | **0.807** |
+| 0.6784 | 0.5398 | 0.5675 | 0.1156 | 0.4998 | 0.7094 | 0.807 |
 
 ![Certificate of Recognition received from MIT ARCLab](/media/mit-storm-ai-challenge/img02.jpg)
 
 ![Final STORM-AI leaderboard, 4th of 18 validated participants](/media/mit-storm-ai-challenge/img01.jpg)
 
-The model outperformed the official transformer baseline while keeping the parameter count and run-time budget tiny.
+## What I would try next
 
-### Key Innovations
-
-- **Metric-aligned loss**: maximizes leaderboard skill instead of generic RMSE.
-- **Per-sequence density normalization**: each file is scaled by its own background density to generalize across altitudes.
-- **Explicit multi-scale lags (1 to 12 h) + moving averages**: exposes short-term dynamics without increasing network depth.
-- **Additive attention**: automatically up-weights the handful of storm-time hours that dominate density variability.
-
-### Why It Matters
-
-- **Operational speed**: forecasts arrive fast enough for on-ground collision-risk screening or even *on-board* drag compensation.
-- **Storm-time fidelity**: exponential weighting + attention means accuracy where operators care most (first 24 h).
-- **Reproducibility**: the entire pipeline (data loaders, scalers, PyTorch model) is open-sourced and deterministic.
-
-### What’s Next
-
-I’m would explore three extensions:
-
-1. **Hybrid residuals**: add the learned correction on top of NRLMSIS 2.1 to blend physics priors with data-driven agility.
-2. **Uncertainty quantification**: last-layer Laplace + Monte-Carlo dropout for calibrated confidence intervals.
-3. **Continual learning hooks**: lightweight fine-tunes so the model stays sharp through Solar Cycle 25.
-
-### Dive Deeper
-
-- [**Paper (4 pages)**](https://www.researchgate.net/publication/393786213_Real-Time_Thermospheric_Density_Forecasting_with_a_Metric-Aligned_BiGRU-Attention_Network): full method, ablation studies, and references
-- **Code**: [MIT-licensed Github repo with data loaders, training scripts, and pretrained weights](https://github.com/atillasaadat/stormai-mit-competition)
+1. Predict a correction to NRLMSIS 2.1 instead of density directly, to combine the physics with the data.
+2. Add calibrated confidence intervals, using a last-layer Laplace approximation and Monte Carlo dropout.
+3. Fine-tune the model regularly so it stays accurate through Solar Cycle 25.
