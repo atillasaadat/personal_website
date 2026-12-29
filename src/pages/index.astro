@@ -131,8 +131,12 @@ const awards = await Promise.all(
         </div>
       </div>
       <div class="hero-photo hud-card">
+        {/* On a phone this photo is the largest thing on the first screen, so it
+            gets WebP copies. Remake both if profile.jpg is ever replaced. */}
         <img
           src="/media/profile.jpg"
+          srcset="/media/profile-720.webp 720w, /media/profile-960.webp 960w"
+          sizes="(max-width: 520px) calc(100vw - 4rem), 456px"
           alt="Atilla Saadat"
           width="480"
           height="320"

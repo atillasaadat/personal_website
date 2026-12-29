@@ -25,7 +25,7 @@ const poster = isVideo ? cover!.replace(/\.mp4$/, '-poster.jpg') : undefined;
   {cover && (
     <div class="cover">
       {isVideo ? (
-        <video muted loop playsinline preload="none" poster={poster} width="640" height="360" data-card-video>
+        <video muted loop playsinline preload="none" data-poster={poster} width="640" height="360" data-card-video>
           <source src={cover} type="video/mp4" />
         </video>
       ) : (
@@ -155,7 +155,23 @@ const poster = isVideo ? cover!.replace(/\.mp4$/, '-poster.jpg') : undefined;
   function setupCardVideos() {
     const vids = Array.from(document.querySelectorAll<HTMLVideoElement>('video[data-card-video]'));
     (window as any).__cardVidIO?.disconnect?.();
+    (window as any).__cardPosterIO?.disconnect?.();
     if (!vids.length) return;
+    // A <video poster> has no lazy loading, so every card's poster used to
+    // download at page open and slow the hero photo. Set each as it gets near.
+    const posterIO = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          const v = e.target as HTMLVideoElement;
+          if (v.dataset.poster) v.poster = v.dataset.poster;
+          posterIO.unobserve(v);
+        }
+      },
+      { rootMargin: '400px 0px' },
+    );
+    vids.forEach((v) => posterIO.observe(v));
+    (window as any).__cardPosterIO = posterIO;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; // posters only
     const io = new IntersectionObserver(
       (entries) => {
