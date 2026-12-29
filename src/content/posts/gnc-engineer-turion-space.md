@@ -17,9 +17,9 @@ I was a GNC engineer at Turion Space from 2022 to 2025. Turion builds satellites
 
 ## Droid.001
 
-Droid.001 was Turion's first operational satellite. I tested its GNC hardware before launch, then helped commission and operate it in orbit. Before it deorbited, it captured 26,467 images over 1,022 successful imaging tasks.
+Droid.001 was Turion's first operational satellite. I tested its GNC hardware before launch, then helped commission and operate it in orbit.
 
-For Droid.001, I developed the **Non-Earth Imaging (NEI) Optimizer**, which plans the imaging of a Resident Space Object (RSO), meaning another satellite or a piece of debris, from start to finish. It works out where to point, respects the star tracker and ADCS limits, and accounts for ground station access. It also picks the best moment to take the image, based on how both objects are moving, the lighting, the limits of the imager, and how many pixels the target will fill. The NEI Optimizer flew on both satellites and is the subject of my AMOS 2025 paper below.
+For Droid.001, I developed the **Non-Earth Imaging (NEI) Optimizer**, which plans the imaging of a Resident Space Object (RSO), meaning another satellite or a piece of debris, from start to finish. It works out where to point, respects the star tracker and ADCS limits, and accounts for ground station access. It also picks the best moment to take the image, based on how both objects are moving, the lighting, the limits of the imager, and how many pixels the target will fill. The NEI Optimizer flew on both satellites, and across Droid.001 and Droid.002 it has captured 26,467 images over 1,022 successful imaging tasks. It is the subject of my AMOS 2025 paper below.
 
 <div class="li-embeds" style="clear: both">
   <figure class="li-embed">
