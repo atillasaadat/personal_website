@@ -19,7 +19,7 @@ I was a GNC engineer at Turion Space from 2022 to 2025. Turion builds satellites
 
 Droid.001 was Turion's first operational satellite. I tested its GNC hardware before launch, then helped commission and operate it in orbit.
 
-For Droid.001, I developed the **Non-Earth Imaging (NEI) Optimizer**, which plans the imaging of a Resident Space Object (RSO), meaning another satellite or a piece of debris, from start to finish. It works out where to point, respects the star tracker and ADCS limits, and accounts for ground station access. It also picks the best moment to take the image, based on how both objects are moving, the lighting, the limits of the imager, and how many pixels the target will fill. The NEI Optimizer flew on both satellites, and across Droid.001 and Droid.002 it has captured 26,467 images over 1,022 successful imaging tasks. It is the subject of my AMOS 2025 paper below.
+For Droid.001, I developed the **Non-Earth Imaging (NEI) Optimizer**, which plans the imaging of a Resident Space Object (RSO), meaning another satellite or a piece of debris, from start to finish. It works out where to point, respects the star tracker and ADCS limits, and accounts for ground station access. It also picks the best moment to take the image, based on how both objects are moving, the lighting, the limits of the imager, and how many pixels the target will fill. The NEI Optimizer flew on both satellites, and across Droid.001 and Droid.002 it has captured [26,467 images over 1,022 successful imaging tasks](https://www.linkedin.com/posts/on-6122023-we-launched-droid001-today-ugcPost-7433224837478797313-gUjX/). It is the subject of my AMOS 2025 paper below.
 
 <div class="li-embeds" style="clear: both">
   <figure class="li-embed">
@@ -90,7 +90,7 @@ I also wrote automated astrodynamics and attitude control tools to check and tra
 
 **Droid.002** is a 90 kg spacecraft, nearly three times the mass of Droid.001. It has better imaging, iodine-fueled electric propulsion, and new features for tracking and photographing RSOs. I carried its GNC system through Assembly, Integration, and Test (AIT), launch, and on-orbit commissioning. That included software- and hardware-in-the-loop (SITL/HITL) testing, radiation analysis, and ΔV budgeting for station-keeping and deorbit.
 
-Droid.002 launched on March 15, 2025 from Vandenberg Space Force Base (SLC-4E). In its first year in orbit it completed [5,561 orbits and delivered more than 42,000 frames of RSO imagery](https://x.com/TurionSpace/status/2041193496149987393), using the NEI Optimizer. The video below covers some of that work, from RSO flybys to imaging the Moon.
+Droid.002 launched on March 15, 2025 from Vandenberg Space Force Base (SLC-4E). It also uses the NEI Optimizer to image RSOs. The video below covers some of that work, from RSO flybys to imaging the Moon.
 
 <video autoplay muted loop playsinline preload="auto"><source src="/media/gnc-engineer-turion-space/vid00.mp4" type="video/mp4" /></video>
 
