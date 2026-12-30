@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { blockExternals, prep, attachShot } from './_helpers';
 
 // Regression tests for the CV page's PDF.js embed.
@@ -12,6 +12,11 @@ import { blockExternals, prep, attachShot } from './_helpers';
 // iframe and assert a page was actually painted.
 
 const CV_PDF = '/files/Atilla_Saadat_CV.pdf';
+
+// Phones and tablets get the pages drawn into the page itself instead of the
+// viewer app (src/lib/cv-pages.ts), so the viewer-only tests do not apply there.
+const isInline = (page: Page) =>
+  page.evaluate(() => matchMedia('(max-width: 720px), (pointer: coarse)').matches);
 
 test.beforeEach(async ({ page }) => {
   await blockExternals(page);
@@ -32,6 +37,7 @@ test('the PDF.js viewer starts and paints a page', async ({ page }) => {
 test('the rendered PDF page fills the embed rather than collapsing', async ({ page }, testInfo) => {
   await page.goto('/cv', { waitUntil: 'domcontentloaded' });
   await prep(page);
+  test.skip(await isInline(page), 'touch devices have no iframe');
   await expect(page.locator('[data-cv-viewer]')).toHaveAttribute('data-state', 'ok', { timeout: 20_000 });
 
   const frame = page.frameLocator('.viewer iframe');
@@ -51,6 +57,36 @@ test('the rendered PDF page fills the embed rather than collapsing', async ({ pa
   expect(pageBox.height).toBeGreaterThan(200);
 
   await attachShot(page, testInfo, `cv-${testInfo.project.name}`);
+});
+
+test('on a touch device the CV pages are part of the page, sharp enough to zoom', async ({ page }, testInfo) => {
+  await page.goto('/cv', { waitUntil: 'domcontentloaded' });
+  await prep(page);
+  test.skip(!(await isInline(page)), 'desktop uses the PDF.js viewer');
+  await expect(page.locator('[data-cv-viewer]')).toHaveAttribute('data-state', 'ok', { timeout: 20_000 });
+
+  // The viewer app must not load as well: it is what made zooming bad.
+  await expect(page.locator('.viewer iframe')).toBeHidden();
+  expect(await page.locator('.viewer iframe').getAttribute('src')).toBeNull();
+
+  const first = page.locator('.cv-page').first();
+  const m = await first.evaluate((el) => {
+    const c = el.querySelector('canvas')!;
+    const { data } = c.getContext('2d')!.getImageData(0, 0, c.width, Math.round(c.height / 3));
+    let dark = 0;
+    for (let i = 0; i < data.length; i += 4) if (data[i] < 100) dark++;
+    return { px: c.width, css: el.clientWidth, win: document.documentElement.clientWidth, dark };
+  });
+  expect(m.dark, 'page 1 was drawn blank').toBeGreaterThan(500);
+  expect(m.px, 'too few pixels to stay readable when zoomed in').toBeGreaterThanOrEqual(2000);
+  if (m.win <= 720) expect(m.css, 'the CV should use the full width of a phone').toBe(m.win);
+
+  // Later pages are drawn as they are reached, and the links stay tappable.
+  const last = page.locator('.cv-page').last();
+  await last.scrollIntoViewIfNeeded();
+  await expect(last.locator('canvas')).toHaveCount(1, { timeout: 20_000 });
+  await expect(first.locator('a[href^="mailto:"]').first()).toBeAttached();
+  await attachShot(page, testInfo, `cv-inline-${testInfo.project.name}`);
 });
 
 test('the viewer loads every subresource it asks for', async ({ page }) => {
@@ -78,6 +114,7 @@ test('the outline sidebar stays closed so it cannot cover the CV', async ({ page
   // half the CV on a phone (and cost eight layout shifts on desktop).
   await page.goto('/cv', { waitUntil: 'domcontentloaded' });
   await prep(page);
+  test.skip(await isInline(page), 'touch devices have no iframe');
   await expect(page.locator('[data-cv-viewer]')).toHaveAttribute('data-state', 'ok', { timeout: 20_000 });
 
   const outerContainer = page.frameLocator('.viewer iframe').locator('#outerContainer');

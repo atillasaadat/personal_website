@@ -97,12 +97,19 @@ function renderHint() {
   const dlg = document.getElementById('lightbox');
   if (!dlg) return;
   const parts: string[] = [];
-  if (items.length > 1) parts.push(`${index + 1} / ${items.length}`, '← → to browse');
-  if (dlg.classList.contains('can-zoom')) {
-    parts.push(dlg.classList.contains('zoomed') ? 'Click image to fit' : 'Click image to zoom');
+  // No arrow keys or Esc on a phone, and the buttons speak for themselves.
+  const touch = window.matchMedia('(pointer: coarse)').matches;
+  if (items.length > 1) {
+    parts.push(`${index + 1} / ${items.length}`);
+    if (!touch) parts.push('← → to browse');
   }
-  parts.push('Esc to close');
-  (dlg.querySelector('.lightbox-hint') as HTMLElement).textContent = parts.join(' · ');
+  if (dlg.classList.contains('can-zoom')) {
+    parts.push(dlg.classList.contains('zoomed') ? `${touch ? 'Tap' : 'Click'} image to fit` : `${touch ? 'Tap' : 'Click'} image to zoom`);
+  }
+  if (!touch) parts.push('Esc to close');
+  const hint = dlg.querySelector('.lightbox-hint') as HTMLElement;
+  hint.textContent = parts.join(' · ');
+  hint.hidden = !parts.length;
 }
 
 function render() {

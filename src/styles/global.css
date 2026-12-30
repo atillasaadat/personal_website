@@ -138,11 +138,21 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   text-decoration-color: currentColor;
 }
 
-/* Running text is left-aligned (it was justified until Dec 2026, which opened
-   wide gaps between words, worst in the narrow phone column). */
+/* Running text is justified. Hyphenation is required, not optional: without it
+   a justified column stretches word spacing to fill the line, worst in the
+   narrow phone column. Limited to real prose paragraphs and list items, so card
+   blurbs, captions, table cells, nav and chips keep their ragged right. */
 :is(.prose, .bio, .post-body) :is(p, li, blockquote, dd):not([class]),
 .lede,
 .intro {
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  /* no two-letter stubs, and leave short words whole */
+  hyphenate-limit-chars: 7 3 3;
+  -webkit-hyphenate-limit-before: 3;
+  -webkit-hyphenate-limit-after: 3;
   text-wrap: pretty;
 }
 
@@ -235,6 +245,12 @@ img, video { max-width: 100%; height: auto; border-radius: var(--radius); }
    where scoped component styles would not reach it. */
 .zoomable { cursor: zoom-in; }
 .lightbox {
+  /* The viewer is dark in both themes, so it keeps the dark theme's colours;
+     the light theme's near-black text made its buttons and hints invisible. */
+  --text-0: #e8eef9;
+  --text-1: #aab8d4;
+  --line: rgba(126, 168, 255, 0.35);
+  --accent: #5eead4;
   position: fixed;
   inset: 0;
   /* dvh/dvw track the mobile URL bar as it shows and hides; vh/vw stay as the
@@ -339,7 +355,7 @@ img, video { max-width: 100%; height: auto; border-radius: var(--radius); }
   text-align: center;
   text-wrap: pretty;
 }
-.lightbox-cap[hidden] { display: none; }
+.lightbox-cap[hidden], .lightbox-hint[hidden] { display: none; }
 .lightbox-hint {
   margin: 0;
   padding: 0.3rem 0.8rem;
@@ -379,10 +395,12 @@ img, video { max-width: 100%; height: auto; border-radius: var(--radius); }
    the way and let the reader pan the full frame. */
 .lightbox.zoomed .lightbox-nav { display: none; }
 @media (max-width: 560px) {
-  .lightbox-nav { width: 2.2rem; height: 2.2rem; font-size: 1.4rem; }
-  .lightbox-prev { left: 0.25rem; }
-  .lightbox-next { right: 0.25rem; }
-  .lightbox-scroll { padding: 3rem 2.7rem 0.5rem; }
+  /* Arrows go in the top row beside the close button, so the image gets the
+     whole width of the phone instead of what is left between them. */
+  .lightbox-nav { top: 0.75rem; transform: none; width: 2.5rem; height: 2.5rem; font-size: 1.5rem; }
+  .lightbox-prev { left: 0.75rem; }
+  .lightbox-next { left: 3.75rem; right: auto; }
+  .lightbox:not(.zoomed) .lightbox-scroll { padding: 4rem 0.5rem 0.5rem; }
 }
 
 /* Image floated to the right of body text (use <figure class="figure-float">
@@ -515,18 +533,28 @@ img, video { max-width: 100%; height: auto; border-radius: var(--radius); }
 .prose .gallery { margin: 2rem 0; }
 .prose .gallery-stage {
   aspect-ratio: 16 / 9;
+  /* a phone held sideways is shorter than the frame would be */
+  max-height: calc(100vh - 6rem);
+  max-height: calc(100dvh - 6rem);
   background: var(--bg-0);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  position: relative;
   overflow: hidden;
 }
+/* On a phone a fixed 16:9 frame leaves a portrait photo tiny, so the frame takes
+   the shape of the gallery's own images (--stage-ratio, set in Post.astro). */
+@media (max-width: 720px) {
+  .prose .gallery-stage { aspect-ratio: var(--stage-ratio, 4 / 3); }
+}
+/* Pinned to the stage rather than sized with max-height: 100%. WebKit (every
+   iPhone browser) does not resolve that percentage against a height that comes
+   from aspect-ratio, so photos kept their full height and were cropped. */
 .prose .gallery-img {
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   margin: 0;
   border: 0;
   border-radius: 0;

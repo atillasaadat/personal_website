@@ -5,6 +5,7 @@
 // Only the current full image is loaded at a time (thumbnails are tiny WebPs),
 // so the page stays light. One instance per page.
 import { imgSize } from '../lib/img-size.mjs';
+import { stageRatio } from '../lib/stage-ratio.mjs';
 
 interface Props {
   images: { src: string; caption: string }[];
@@ -16,6 +17,9 @@ const { images, interval = 4500, ratio = '4 / 5', label = 'Photo gallery' } = As
 // Intrinsic sizes for the stage image, so it is never an unsized image; the
 // script keeps them in step as the gallery swaps between differing shapes.
 const sized = await Promise.all(images.map(async (im) => ({ ...im, dim: await imgSize(im.src) })));
+// Once the page is a single column the tall desktop frame (made to stand beside
+// the text) is mostly empty around landscape photos, so it follows the photos.
+const narrowRatio = stageRatio(sized.map((im) => ({ w: im.dim?.width, h: im.dim?.height })));
 // Tiny WebP thumbnail next to each full image, in a sibling thumbs/ folder:
 // /media/<dir>/x.jpg -> /media/<dir>/thumbs/x.webp
 const thumbOf = (src: string) =>
@@ -23,7 +27,7 @@ const thumbOf = (src: string) =>
 ---
 <figure
   class="ag"
-  style={`--ag-ratio: ${ratio}; --ag-int: ${interval}ms;`}
+  style={`--ag-ratio: ${ratio}; --ag-ratio-narrow: ${narrowRatio}; --ag-int: ${interval}ms;`}
   data-interval={interval}
   aria-roledescription="carousel"
   aria-label={label}
@@ -81,10 +85,17 @@ const thumbOf = (src: string) =>
   .ag-stage {
     position: relative;
     aspect-ratio: var(--ag-ratio);
+    /* a phone held sideways is shorter than the frame would be */
+    max-height: calc(100vh - 6rem);
+    max-height: calc(100dvh - 6rem);
     overflow: hidden;
     background:
       radial-gradient(120% 90% at 50% 0%, rgba(126, 168, 255, 0.08), transparent 60%),
       var(--bg-0);
+  }
+  /* same breakpoint as the two-column layouts on /about and /research */
+  @media (max-width: 820px) {
+    .ag-stage { aspect-ratio: var(--ag-ratio-narrow); }
   }
   .ag-zoom {
     position: absolute;

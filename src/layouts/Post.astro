@@ -119,6 +119,7 @@ const breadcrumbLd = {
     const g = document.createElement('div');
     g.className = 'gallery';
     g.tabIndex = 0;
+    g.style.setProperty('--stage-ratio', String(stageRatio(imgs)));
     g.innerHTML = `
       <div class="gallery-stage">
         <img class="gallery-img" src="${imgs[0].src}"${respAttrs(imgs[0])} alt="${esc(imgs[0].alt)}"${imgs[0].w && imgs[0].h ? ` width="${imgs[0].w}" height="${imgs[0].h}"` : ''} />
@@ -454,6 +455,7 @@ const breadcrumbLd = {
   // Re-run on every page view, including client-side navigations (ClientRouter).
   import { onPageReady } from '../lib/page-ready';
   import { bindLightbox } from '../lib/lightbox';
+  import { stageRatio } from '../lib/stage-ratio.mjs';
   onPageReady(() => {
     buildGalleries();
     buildFigures();
