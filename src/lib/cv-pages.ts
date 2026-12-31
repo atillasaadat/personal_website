@@ -52,18 +52,33 @@ export async function renderCvPages(root: HTMLElement) {
   };
 
   await draw(1);
-  // The rest as they come near, so opening the page costs one page of drawing.
-  const io = new IntersectionObserver(
-    (entries) => {
+  // Then only what is on screen, so opening the page costs a page or two of
+  // drawing (drawing ahead during load put /cv over the Lighthouse blocking-time
+  // budget). The first sign of reading on,
+  // a touch or a scroll, widens that to a screen and a half ahead.
+  const drawWithin = (rootMargin: string) => {
+    const io = new IntersectionObserver((entries) => {
       for (const e of entries) {
         if (!e.isIntersecting) continue;
         io.unobserve(e.target);
-        draw(boxes.indexOf(e.target as HTMLElement) + 1).catch(() => {});
+        const box = e.target as HTMLElement;
+        if (box.dataset.drawn) continue;
+        box.dataset.drawn = '';
+        draw(boxes.indexOf(box) + 1).catch(() => {});
       }
-    },
-    { rootMargin: '150% 0px' },
-  );
-  boxes.slice(1).forEach((b) => io.observe(b));
+    }, { rootMargin });
+    boxes.slice(1).forEach((b) => io.observe(b));
+    return io;
+  };
+  const onScreen = drawWithin('0px');
+  const readOn = new AbortController();
+  for (const type of ['scroll', 'touchstart']) {
+    addEventListener(type, () => {
+      readOn.abort();
+      onScreen.disconnect();
+      drawWithin('150% 0px');
+    }, { passive: true, signal: readOn.signal });
+  }
 }
 
 // The PDF's own links, laid over the drawing so they can be tapped. Out of the

@@ -81,8 +81,10 @@ test('on a touch device the CV pages are part of the page, sharp enough to zoom'
   expect(m.px, 'too few pixels to stay readable when zoomed in').toBeGreaterThanOrEqual(2000);
   if (m.win <= 720) expect(m.css, 'the CV should use the full width of a phone').toBe(m.win);
 
-  // Later pages are drawn as they are reached, and the links stay tappable.
+  // Later pages are drawn as they are reached, not during load (that blocked the
+  // main thread for ~0.8 s on a phone), and the links stay tappable.
   const last = page.locator('.cv-page').last();
+  await expect(last.locator('canvas')).toHaveCount(0);
   await last.scrollIntoViewIfNeeded();
   await expect(last.locator('canvas')).toHaveCount(1, { timeout: 20_000 });
   await expect(first.locator('a[href^="mailto:"]').first()).toBeAttached();
