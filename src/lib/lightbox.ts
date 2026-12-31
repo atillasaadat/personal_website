@@ -7,6 +7,8 @@
 // because the dialog is appended to <body> where Astro's scoped styles would
 // not reach it.
 
+import { bindSwipe } from './swipe';
+
 export interface LightboxItem {
   src: string;
   caption?: string;
@@ -16,11 +18,14 @@ export interface LightboxOptions {
   // Called with the new index whenever the viewer navigates, so the gallery
   // that opened it can follow along and still be on that image once it closes.
   onChange?: (index: number) => void;
+  // Called when the viewer closes, so a slideshow held for it can carry on.
+  onClose?: () => void;
 }
 
 let items: LightboxItem[] = [];
 let index = 0;
-let onChange: ((index: number) => void) | undefined;
+let onChange: LightboxOptions['onChange'];
+let onClose: LightboxOptions['onClose'];
 
 function build(): HTMLDialogElement {
   const dlg = document.createElement('dialog');
@@ -65,6 +70,17 @@ function build(): HTMLDialogElement {
     renderHint();
   });
 
+  // Swipe to browse. Not while zoomed 1:1, where a drag pans the image.
+  bindSwipe(dlg, {
+    main: img,
+    box: scroll,
+    parent: dlg,
+    fit: 'scale-down',
+    neighbour: (d) => items[wrap(index + d)],
+    go: step,
+    enabled: () => items.length > 1 && !dlg.classList.contains('zoomed'),
+  });
+
   // Arrow keys browse the set. Esc is handled natively by <dialog>.
   dlg.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft') { step(-1); e.preventDefault(); }
@@ -75,17 +91,22 @@ function build(): HTMLDialogElement {
   img.addEventListener('load', () => {
     dlg.classList.toggle('can-zoom', img.naturalWidth > img.clientWidth + 8);
     renderHint();
+    // Have both neighbours ready, so a swipe does not bring in an empty frame.
+    if (items.length > 1) for (const d of [1, -1]) new Image().src = items[wrap(index + d)].src;
   });
 
   dlg.addEventListener('close', () => {
     dlg.classList.remove('zoomed', 'can-zoom');
     img.removeAttribute('src');
     document.body.style.overflow = '';
+    onClose?.();
   });
 
   document.body.appendChild(dlg);
   return dlg;
 }
+
+const wrap = (i: number) => (i + items.length) % items.length;
 
 function ensure(): HTMLDialogElement {
   // The dialog is appended to <body>, which ClientRouter replaces on
@@ -101,10 +122,10 @@ function renderHint() {
   const touch = window.matchMedia('(pointer: coarse)').matches;
   if (items.length > 1) {
     parts.push(`${index + 1} / ${items.length}`);
-    if (!touch) parts.push('← → to browse');
+    parts.push(touch ? 'Swipe to browse' : '← → to browse');
   }
   if (dlg.classList.contains('can-zoom')) {
-    parts.push(dlg.classList.contains('zoomed') ? `${touch ? 'Tap' : 'Click'} image to fit` : `${touch ? 'Tap' : 'Click'} image to zoom`);
+    parts.push(dlg.classList.contains('zoomed') ? touch ? 'Tap to fit' : 'Click image to fit' : touch ? 'Tap to zoom' : 'Click image to zoom');
   }
   if (!touch) parts.push('Esc to close');
   const hint = dlg.querySelector('.lightbox-hint') as HTMLElement;
@@ -128,7 +149,7 @@ function render() {
 
 function step(delta: number) {
   if (items.length < 2) return;
-  index = (index + delta + items.length) % items.length;
+  index = wrap(index + delta);
   render();
   onChange?.(index);
 }
@@ -139,6 +160,7 @@ export function openLightbox(list: LightboxItem[], start = 0, opts: LightboxOpti
   items = list;
   index = Math.min(Math.max(start, 0), list.length - 1);
   onChange = opts.onChange;
+  onClose = opts.onClose;
   const dlg = ensure();
   render();
   document.body.style.overflow = 'hidden';

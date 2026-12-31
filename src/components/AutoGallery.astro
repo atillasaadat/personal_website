@@ -288,9 +288,9 @@ const thumbOf = (src: string) =>
         strip.scrollBy({ left: r.left + r.width / 2 - (s.left + s.width / 2), behavior: 'smooth' });
       };
 
-      const show = (k: number) => {
+      const show = (k: number, instant = reduce) => {
         cur = (k + items.length) % items.length;
-        root.classList.add('is-swapping');
+        if (!instant) root.classList.add('is-swapping');
         const swap = () => {
           main.src = items[cur].src;
           main.alt = items[cur].cap;
@@ -301,7 +301,7 @@ const thumbOf = (src: string) =>
           }
           requestAnimationFrame(() => root.classList.remove('is-swapping'));
         };
-        if (reduce) swap();
+        if (instant) swap();
         else window.setTimeout(swap, 110);
         cap.textContent = items[cur].cap;
         curEl.textContent = String(cur + 1);
@@ -333,6 +333,12 @@ const thumbOf = (src: string) =>
         toggle.setAttribute('aria-label', 'Play slideshow');
       };
 
+      // A swipe or the expanded viewer only holds the slideshow: it carries on
+      // afterwards, with a full countdown, if it was playing.
+      let held = false;
+      const hold = () => { held = playing; stop(); };
+      const release = () => { if (held) play(); held = false; };
+
       // One clock: advance exactly when the progress ring completes a loop, so
       // the image change can never drift away from the visible countdown.
       ring?.addEventListener('animationiteration', () => {
@@ -354,9 +360,21 @@ const thumbOf = (src: string) =>
       // on the same image once the viewer closes.
       bindLightbox(
         root.querySelector<HTMLElement>('.ag-zoom')!,
-        () => { stop(); return { items: items.map((im) => ({ src: im.src, caption: im.cap })), index: cur }; },
-        { onChange: show },
+        () => { hold(); return { items: items.map((im) => ({ src: im.src, caption: im.cap })), index: cur }; },
+        { onChange: (i) => show(i), onClose: release },
       );
+
+      // Swiping loops past either end, like the slideshow.
+      const stage = root.querySelector<HTMLElement>('.ag-stage')!;
+      if (items.length > 1) bindSwipe(stage, {
+        main,
+        box: stage,
+        parent: stage,
+        neighbour: (d) => items[(cur + d + items.length) % items.length],
+        go: (d) => show(cur + d, true),
+        onStart: hold,
+        onEnd: release,
+      });
 
       preload(1);
       play();
@@ -364,5 +382,6 @@ const thumbOf = (src: string) =>
   }
   import { onPageReady } from '../lib/page-ready';
   import { bindLightbox } from '../lib/lightbox';
+  import { bindSwipe } from '../lib/swipe';
   onPageReady(initAutoGalleries);
 </script>

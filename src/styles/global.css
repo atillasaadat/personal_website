@@ -271,6 +271,7 @@ img, video { max-width: 100%; height: auto; border-radius: var(--radius); }
   background: rgba(0, 3, 8, 0.94);
   color: var(--text-0);
   flex-direction: column;
+  overflow: hidden; /* the next photo waits off to the side during a swipe */
 }
 /* Image area on top, caption bar below: a column rather than overlays, so a
    long caption can never sit on top of the image or run off the screen. The
@@ -394,6 +395,8 @@ img, video { max-width: 100%; height: auto; border-radius: var(--radius); }
 /* Zoomed 1:1 the image is dragged around under the arrows, so get them out of
    the way and let the reader pan the full frame. */
 .lightbox.zoomed .lightbox-nav { display: none; }
+/* A photo dragged sideways must not give the viewer something to scroll. */
+.lightbox.swiping .lightbox-scroll { overflow: hidden; }
 @media (max-width: 560px) {
   /* Arrows go in the top row beside the close button, so the image gets the
      whole width of the phone instead of what is left between them. */

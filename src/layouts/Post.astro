@@ -198,15 +198,31 @@ const breadcrumbLd = {
     }
     // Manually choosing an image stops the slideshow until the user presses play.
     function manualShow(k: number) { stopAuto(); show(k); }
+    // A swipe or the expanded viewer only holds the slideshow: it carries on
+    // afterwards, with a full interval, if it was playing.
+    let held = false;
+    const hold = () => { held = timer !== null; stopAuto(); };
+    const release = () => { if (held) startAuto(); held = false; };
 
     // Expanding the stage image opens the whole run in the shared viewer, and
     // browsing there moves this gallery too, so it matches on close.
     mainImg.classList.add('zoomable');
     bindLightbox(
       mainImg,
-      () => ({ items: imgs.map((im) => ({ src: im.src, caption: im.alt })), index: cur }),
-      { onChange: (i) => manualShow(i) },
+      () => { hold(); return { items: imgs.map((im) => ({ src: im.src, caption: im.alt })), index: cur }; },
+      { onChange: show, onClose: release },
     );
+
+    const stage = g.querySelector('.gallery-stage') as HTMLElement;
+    bindSwipe(stage, {
+      main: mainImg,
+      box: stage,
+      parent: stage,
+      neighbour: (d) => imgs[(cur + d + imgs.length) % imgs.length],
+      go: (d) => show(cur + d),
+      onStart: hold,
+      onEnd: release,
+    });
 
     thumbs.forEach((t) => t.addEventListener('click', () => manualShow(Number(t.dataset.i))));
     toggle.addEventListener('click', () => (timer !== null ? stopAuto() : startAuto()));
@@ -455,6 +471,7 @@ const breadcrumbLd = {
   // Re-run on every page view, including client-side navigations (ClientRouter).
   import { onPageReady } from '../lib/page-ready';
   import { bindLightbox } from '../lib/lightbox';
+  import { bindSwipe } from '../lib/swipe';
   import { stageRatio } from '../lib/stage-ratio.mjs';
   onPageReady(() => {
     buildGalleries();
